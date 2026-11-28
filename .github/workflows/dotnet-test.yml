@@ -68,6 +68,22 @@ jobs:
           --logger "console;verbosity=normal"
           --logger "trx;LogFileName=frontend.trx"
 
+      # 中継プロキシの本番（App Service）と同じ Node のメジャー版で実行する。
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      # Anthropic 中継プロキシ（App Service・Node・#179）のトークン照合・パス変換。依存なしの node:test。
+      # 件数をテスト結果表に出すため、console 用の spec と別に TAP をファイルへ書き出す。
+      - name: Test - anthropic-proxy
+        working-directory: infra/anthropic-proxy
+        run: >
+          node --test
+          --test-reporter=spec --test-reporter-destination=stdout
+          --test-reporter=tap --test-reporter-destination=proxy.tap
+          test/index.test.js
+
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@v4
@@ -120,6 +136,13 @@ jobs:
             skipped=$(( ${total:-0} - ${executed:-0} ))
             echo "| $name | ${passed:-0} | ${failed:-0} | $skipped | ${total:-0} |"
           }
+          # node:test の TAP 末尾サマリ（# tests N / # pass N / # fail N / # skipped N）から1行を作る
+          taprow() {
+            local name="$1" tap="$2"
+            if [ ! -f "$tap" ]; then echo "| $name | — | — | — | — |"; return; fi
+            n() { grep -oE "^# $1 [0-9]+" "$tap" | grep -oE '[0-9]+' | tail -1; }
+            echo "| $name | $(n pass) | $(n fail) | $(n skipped) | $(n tests) |"
+          }
           {
             echo "## テスト結果"
             echo ""
@@ -128,6 +151,7 @@ jobs:
             row "MoneyBoardShared" shared.trx
             row "MoneyBoardApi" api.trx
             row "MoneyBoard" frontend.trx
+            taprow "anthropic-proxy" infra/anthropic-proxy/proxy.tap
             echo ""
             if [ -f code-coverage-results.md ]; then cat code-coverage-results.md; else echo "_カバレッジ集計を生成できませんでした_"; fi
             echo ""

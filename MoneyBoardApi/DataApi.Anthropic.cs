@@ -19,8 +19,9 @@ public partial class DataApi
         if (string.IsNullOrWhiteSpace(key)) return null;
 
         // 本番(Azure SWA)の egress IP は Anthropic のエッジに 403(forbidden/"Request not allowed") で
-        // ブロックされるため、Anthropic__BaseUrl（例: Cloudflare AI Gateway）が指定されていれば
-        // そこへ中継する。未指定なら既定の api.anthropic.com（ローカル開発はこれで通る）。
+        // ブロックされるため、Anthropic__BaseUrl（本番は米国リージョンの App Service 上の中継
+        // infra/anthropic-proxy・#179）が指定されていればそこへ中継する。未指定なら既定の
+        // api.anthropic.com（ローカル開発はこれで通る）。
         var baseUrl = Environment.GetEnvironmentVariable("Anthropic__BaseUrl");
         return string.IsNullOrWhiteSpace(baseUrl)
             ? new AnthropicClient { ApiKey = key }
