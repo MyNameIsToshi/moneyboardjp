@@ -10,6 +10,10 @@ MoneyBoard/wwwroot/version.json
 **/local.settings.json
 **/*.user
 
+# Anthropic 中継プロキシ（infra/anthropic-proxy）: CI のテスト件数集計用 TAP・デプロイ用 zip
+infra/anthropic-proxy/proxy.tap
+infra/anthropic-proxy/proxy.zip
+
 # VS Code
 .vs/
 

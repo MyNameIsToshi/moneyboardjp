@@ -13,7 +13,7 @@
 - 本番URL: https://purple-stone-08eacab00.7.azurestaticapps.net
 - API ドキュメント（Swagger UI）: https://mynameistoshi.github.io/moneyboardjp/swagger/
 - ローカルパス: `C:\Development\moneyboard\`
-- **現行バージョン: `2.19.0`**（2026-07-21 本番リリース・PR #172。口座種別「電子マネー」を追加（チャージ式プリペイド口座）#148・口座種別の判定を述語化し種別依存分岐を意味ごとに整理するリファクタ。ForceUpdate=true）。`2.18.2`（2026-07-21 本番リリース・PR #169。同名口座があると統計ページが例外で開けない不具合を修正・Cosmos DB のバックアップ・復旧手順を確立#156。ForceUpdate=false）。`2.18.1`（2026-07-20 本番リリース・PR #166。複数クライアント間のスキーマ整合性を担保（版数ダウングレード防止・口座種別正規化）#154・期間・構成トグル・マスク切替時のポートフォリオカードちらつきを解消#153。#154を含むためForceUpdate=true）。`2.18.0`（2026-07-18 本番リリース・PR #152。支出統計に利用月ベースの分析（軸トグル＋カテゴリ別/カード別月別推移）を追加#105・PC版マイページのカード追加・カード明細カテゴリ追加をダイアログ操作に統一#143・資産推移グラフのデフォルト表示期間を3Mに変更#135・期間・集計軸・マスク切替時のグラフカードちらつきを解消#151・iOS PWA下部ナビが画面角丸に隠れる問題を修正#149・資産ページのヘッダー→ヒーロー間の余分な余白を解消#146・スマホ版ヘッダーのサブタイトルを撤去#145）。`2.17.0`（2026-07-16 本番リリース。アプリ更新検知をWeb版にも拡張し操作中でなければ更新ダイアログで通知#141・タイトル横に手動更新ボタン＋定期ポーリングでの更新検知を追加#132・リリースごとの強制/任意アップデート切替に対応#142・マイページにボーナス月設定を追加#134・明細ドリルダウンの「選択してカテゴリ設定」を実装#118・過去月の亡霊財布カード（空の台帳スタブ）を表示しない不具合を修正#140・設定/月次データの同期漏れ再発防止にObjectSyncを導入#136 #137・反映順序の安全化#138 #139）。`2.16.0`（2026-07-14 本番リリース。チュートリアル基盤を追加（コーチマーク＋モーダル図解・PoCはPWA追加方法）・iOS実機でアップデート通知トーストが機能しない不具合を修正#86・金額を隠すON時に資産推移グラフの軸ラベルがマスクされない不具合を修正#116・統計の直近Nヶ月期間から未来月を除外#119・iOS PWA再認証の対策見送りをADRに記録#83）。`2.15.0`（2026-07-10 本番リリース。お知らせ一覧/What's NewをタイムラインUIに刷新#130・CUD系ダイアログの背景クリックによる誤クローズを防止#114・全ダイアログ表示中の背景スクロールをロック#115）。`2.14.0`（2026-07-10 本番リリース。固定費（支出・収入）の期間・ボーナス設定をPC追加ダイアログにも対応#128・収入の固定費設定（金額固定/未固定）を追加#95・財布有効時は支出/収入口座の選択肢から財布を除外#124・固定費設定タブの月合計から期限切れ項目を除外#126・マイページの固定費カードを支出/収入に分割し表示順を整理#125・マイページ折りたたみセクションのアイコン/タイトル重複表示を解消#127・portfolio-snapshot-current に銘柄別の前日比を追加#109）。`2.13.0`（2026-07-09 本番リリース。投資信託マスタに「eMAXIS 日経半導体株インデックス」を追加#121・マイページのカテゴリ削除時に使用中チェック＋警告を追加#113・金額入力ボックス（AmountInput）にマイナスが入力できる不具合を修正#112・グラフで参照切れ／未設定CategoryIdの明細を1つの「未分類」に集約#117・口座削除警告ダイアログの対象月を時系列順にソート）。`2.12.0`（2026-07-09 本番リリース。リリースノート・お知らせ通知を追加#38＝ヘッダーのベル一覧＋アプリ更新後の初回モーダル（未読分を全件表示）・未読判定はMoneyBoardShared.AnnouncementMathに切り出しテスト追加（168→178））。`2.11.0`（2026-07-09 本番リリース。固定費に期限切れ折りたたみグループを追加#100（EndBoundが基準月より前を判定・通常一覧から分離・編集不可化・延長で自動復帰）・カード一括カテゴリ設定ダイアログの絞り込み中に手動設定が別項目へ誤反映される不具合を修正#101）。`2.10.0`（2026-07-08 本番リリース。月次管理に「財布（現金）」機能を追加#77＝現金の手元残高・使い道を口座と対称に追跡・ATM入出金の実体化・現金支出のカテゴリ別集計）。`2.9.0`（2026-07-08 本番リリース。毎月金額が変わる「変動費」（水道・電気等）の登録#87・リファクタ（前方一致ルール完了メッセージ生成の共通化#93・RecordSnapshotsのPortfolioData集約#92・AI 2エンドポイントextract-card/classify-categoriesの重複共通化#91）)。`2.8.0`（2026-07-07 本番リリース・PR #94。統計グラフの内訳表示改善（期間選択「当月」追加#88・収入内訳を給料/ボーナス/臨時収入の3系列化#89）とバグ修正（期間指定での再描画不具合#90・棒タップ内訳の集計不具合#85）)。`2.7.0`（2026-07-06 本番リリース・PR #82。月次管理タブの口座カードをヒーロー＋収入/支出/振込ゾーン構成に刷新#81）。`2.6.0`（2026-07-05 本番リリース。PWA化＝manifest・service worker・アイコン一式・ホーム画面追加・アプリ更新検知#76）。`2.5.0`（2026-07-05 本番リリース。ポートフォリオ推移スナップショットのサーバー側自動記録#37（平日クローズ後にcronからHTTP呼び出しで記録・画面を開かない日の欠測防止）・portfolio-snapshot-current に NISA 枠区分を追加#69・推移スナップショットの日付キーをUTCに統一#73）。`2.4.0`（2026-07-04 本番リリース。カード明細カテゴリのAI一括推定#27・利用先前方一致による一括分類#70・一括カテゴリ設定ダイアログのタブ型リデザイン#71）。`2.3.0`（2026-06-30 本番リリース。市場サマリ API #54・ポートフォリオ現況 API #48・Swagger UI 公開 #66）。`2.2.0`（2026-06-27 本番リリース・PR #62。金額マスク機能＝アプリ全体トグル・リロード後も反映・入力欄/ダイアログ/ドーナツにも適用）。`2.1.0`（2026-06-27 本番リリース・PR #60。マイページ口座並べ替え▲▼/D&D・設定行アイコン統一・起点月より過去へ戻れる不具合修正・追加時空データ出現不具合修正）。`2.0.0`（2026-06-26・PR #58。全画面リデザイン＆PCサイドバーナビ＝ヒーロー集約＋線アイコン統一、月次/カード/統計/資産/マイページ全画面刷新、PC左サイドバー、ポートフォリオ市場指数3列グリッド。メジャー番号＝UIの大節目・API非互換なし）。`1.5.0`（2026-06-21・PR #35。市場指標バー=NYダウ/ナスダック/S&P500/日経/KOSPI 5本・AI読取エラー可視化）。`1.4.0`（2026-06-21・PR #22。**Phase 4 土台＝Claude Vision でカード明細スクショをAI読み取り→当月へ取込**。詳細は「Phase 4」節）。`1.3.4`（2026-06-20・PR #21。CIカバレッジをPRコメント＋Job Summaryに出力）／`1.3.3`（PR #20。Step4前クリーンアップ＝テスト基盤整備・純粋ロジック抽出・巨大razor code-behind分離）／`1.3.2`=証券ポートフォリオ表示改善＋深いURL404修正／`1.3.1`=スマホ実機修正／`1.3.0`=スマホUI全面最適化／`1.2.0`=Phase 3 証券ポートフォリオ。
+- **現行バージョン: `2.20.0`**（2026-11-29 本番リリース。保有ゼロ銘柄を売却済みセクションへ分離#178・現金・電子マネー支出のドリルダウン日付/カテゴリ別推移をカード明細と統一し合成日にⓘ注記#171・Anthropic呼び出しを米国App Service中継経由にし地域ブロックの403を回避#179・SaveDataに版数フロアを追加#155し欠落ClientSchemaVersionを拒否へ切替#174・保存競合で破棄されるローカル編集の提示・保存時のAccountId/CardId参照整合性検証。#174を含むためForceUpdate=true）。`2.19.0`（2026-07-21 本番リリース・PR #172。口座種別「電子マネー」を追加（チャージ式プリペイド口座）#148・口座種別の判定を述語化し種別依存分岐を意味ごとに整理するリファクタ。ForceUpdate=true）。`2.18.2`（2026-07-21 本番リリース・PR #169。同名口座があると統計ページが例外で開けない不具合を修正・Cosmos DB のバックアップ・復旧手順を確立#156。ForceUpdate=false）。`2.18.1`（2026-07-20 本番リリース・PR #166。複数クライアント間のスキーマ整合性を担保（版数ダウングレード防止・口座種別正規化）#154・期間・構成トグル・マスク切替時のポートフォリオカードちらつきを解消#153。#154を含むためForceUpdate=true）。`2.18.0`（2026-07-18 本番リリース・PR #152。支出統計に利用月ベースの分析（軸トグル＋カテゴリ別/カード別月別推移）を追加#105・PC版マイページのカード追加・カード明細カテゴリ追加をダイアログ操作に統一#143・資産推移グラフのデフォルト表示期間を3Mに変更#135・期間・集計軸・マスク切替時のグラフカードちらつきを解消#151・iOS PWA下部ナビが画面角丸に隠れる問題を修正#149・資産ページのヘッダー→ヒーロー間の余分な余白を解消#146・スマホ版ヘッダーのサブタイトルを撤去#145）。`2.17.0`（2026-07-16 本番リリース。アプリ更新検知をWeb版にも拡張し操作中でなければ更新ダイアログで通知#141・タイトル横に手動更新ボタン＋定期ポーリングでの更新検知を追加#132・リリースごとの強制/任意アップデート切替に対応#142・マイページにボーナス月設定を追加#134・明細ドリルダウンの「選択してカテゴリ設定」を実装#118・過去月の亡霊財布カード（空の台帳スタブ）を表示しない不具合を修正#140・設定/月次データの同期漏れ再発防止にObjectSyncを導入#136 #137・反映順序の安全化#138 #139）。`2.16.0`（2026-07-14 本番リリース。チュートリアル基盤を追加（コーチマーク＋モーダル図解・PoCはPWA追加方法）・iOS実機でアップデート通知トーストが機能しない不具合を修正#86・金額を隠すON時に資産推移グラフの軸ラベルがマスクされない不具合を修正#116・統計の直近Nヶ月期間から未来月を除外#119・iOS PWA再認証の対策見送りをADRに記録#83）。`2.15.0`（2026-07-10 本番リリース。お知らせ一覧/What's NewをタイムラインUIに刷新#130・CUD系ダイアログの背景クリックによる誤クローズを防止#114・全ダイアログ表示中の背景スクロールをロック#115）。`2.14.0`（2026-07-10 本番リリース。固定費（支出・収入）の期間・ボーナス設定をPC追加ダイアログにも対応#128・収入の固定費設定（金額固定/未固定）を追加#95・財布有効時は支出/収入口座の選択肢から財布を除外#124・固定費設定タブの月合計から期限切れ項目を除外#126・マイページの固定費カードを支出/収入に分割し表示順を整理#125・マイページ折りたたみセクションのアイコン/タイトル重複表示を解消#127・portfolio-snapshot-current に銘柄別の前日比を追加#109）。`2.13.0`（2026-07-09 本番リリース。投資信託マスタに「eMAXIS 日経半導体株インデックス」を追加#121・マイページのカテゴリ削除時に使用中チェック＋警告を追加#113・金額入力ボックス（AmountInput）にマイナスが入力できる不具合を修正#112・グラフで参照切れ／未設定CategoryIdの明細を1つの「未分類」に集約#117・口座削除警告ダイアログの対象月を時系列順にソート）。`2.12.0`（2026-07-09 本番リリース。リリースノート・お知らせ通知を追加#38＝ヘッダーのベル一覧＋アプリ更新後の初回モーダル（未読分を全件表示）・未読判定はMoneyBoardShared.AnnouncementMathに切り出しテスト追加（168→178））。`2.11.0`（2026-07-09 本番リリース。固定費に期限切れ折りたたみグループを追加#100（EndBoundが基準月より前を判定・通常一覧から分離・編集不可化・延長で自動復帰）・カード一括カテゴリ設定ダイアログの絞り込み中に手動設定が別項目へ誤反映される不具合を修正#101）。`2.10.0`（2026-07-08 本番リリース。月次管理に「財布（現金）」機能を追加#77＝現金の手元残高・使い道を口座と対称に追跡・ATM入出金の実体化・現金支出のカテゴリ別集計）。`2.9.0`（2026-07-08 本番リリース。毎月金額が変わる「変動費」（水道・電気等）の登録#87・リファクタ（前方一致ルール完了メッセージ生成の共通化#93・RecordSnapshotsのPortfolioData集約#92・AI 2エンドポイントextract-card/classify-categoriesの重複共通化#91）)。`2.8.0`（2026-07-07 本番リリース・PR #94。統計グラフの内訳表示改善（期間選択「当月」追加#88・収入内訳を給料/ボーナス/臨時収入の3系列化#89）とバグ修正（期間指定での再描画不具合#90・棒タップ内訳の集計不具合#85）)。`2.7.0`（2026-07-06 本番リリース・PR #82。月次管理タブの口座カードをヒーロー＋収入/支出/振込ゾーン構成に刷新#81）。`2.6.0`（2026-07-05 本番リリース。PWA化＝manifest・service worker・アイコン一式・ホーム画面追加・アプリ更新検知#76）。`2.5.0`（2026-07-05 本番リリース。ポートフォリオ推移スナップショットのサーバー側自動記録#37（平日クローズ後にcronからHTTP呼び出しで記録・画面を開かない日の欠測防止）・portfolio-snapshot-current に NISA 枠区分を追加#69・推移スナップショットの日付キーをUTCに統一#73）。`2.4.0`（2026-07-04 本番リリース。カード明細カテゴリのAI一括推定#27・利用先前方一致による一括分類#70・一括カテゴリ設定ダイアログのタブ型リデザイン#71）。`2.3.0`（2026-06-30 本番リリース。市場サマリ API #54・ポートフォリオ現況 API #48・Swagger UI 公開 #66）。`2.2.0`（2026-06-27 本番リリース・PR #62。金額マスク機能＝アプリ全体トグル・リロード後も反映・入力欄/ダイアログ/ドーナツにも適用）。`2.1.0`（2026-06-27 本番リリース・PR #60。マイページ口座並べ替え▲▼/D&D・設定行アイコン統一・起点月より過去へ戻れる不具合修正・追加時空データ出現不具合修正）。`2.0.0`（2026-06-26・PR #58。全画面リデザイン＆PCサイドバーナビ＝ヒーロー集約＋線アイコン統一、月次/カード/統計/資産/マイページ全画面刷新、PC左サイドバー、ポートフォリオ市場指数3列グリッド。メジャー番号＝UIの大節目・API非互換なし）。`1.5.0`（2026-06-21・PR #35。市場指標バー=NYダウ/ナスダック/S&P500/日経/KOSPI 5本・AI読取エラー可視化）。`1.4.0`（2026-06-21・PR #22。**Phase 4 土台＝Claude Vision でカード明細スクショをAI読み取り→当月へ取込**。詳細は「Phase 4」節）。`1.3.4`（2026-06-20・PR #21。CIカバレッジをPRコメント＋Job Summaryに出力）／`1.3.3`（PR #20。Step4前クリーンアップ＝テスト基盤整備・純粋ロジック抽出・巨大razor code-behind分離）／`1.3.2`=証券ポートフォリオ表示改善＋深いURL404修正／`1.3.1`=スマホ実機修正／`1.3.0`=スマホUI全面最適化／`1.2.0`=Phase 3 証券ポートフォリオ。
 - 次の AI 機能（C案カテゴリ推定・月次コメント・FABチャット 等）は Phase 4 の土台を再利用して順次追加。
 
 ---
@@ -44,6 +44,8 @@ MoneyBoardShared/   共通モデルライブラリ (.NET 8)
 | Cosmos DB | moneyboard-cosmos | rg-moneyboard |
 | Application Insights (prod) | moneyboard-insights | rg-moneyboard |
 | Application Insights (dev) | moneyboard-insights-dev | rg-moneyboard |
+| App Service プラン（Linux F1・West US 2） | moneyboard-proxy-plan | rg-moneyboard |
+| App Service（Anthropic 中継・#179） | moneyboard-anthropic-proxy | rg-moneyboard |
 
 ### Cosmos DB データベース
 - `moneyboard-dev` … ローカル開発用
@@ -251,6 +253,8 @@ C:\Development\moneyboard\launch.bat をダブルクリック
 - `OwnerEmail` = （オーナーの Google アカウント・**実値は SWA アプリ設定で管理**。承認なしで使えるオーナー）
 - `OwnerUserId` = （オーナーの Firebase uid・**実値は SWA アプリ設定で管理**。`/api/portfolio-snapshot-current` がオーナーのポートフォリオを特定するために使用 #48）
 - `InternalApi__SharedSecret` = （内部 API 用共有シークレット・`/api/market-summary` / `/api/portfolio-snapshot-current` / `/api/record-snapshots` 共用。**実値は SWA アプリ設定 ＋ GitHub Secrets（`INTERNAL_API_SHARED_SECRET`）で管理** #48/#54/#37）
+- `Anthropic__ApiKey` = （Anthropic API キー・**実値は SWA アプリ設定で管理**。未設定だと AI 系エンドポイントは 503）
+- `Anthropic__BaseUrl` = （Anthropic 呼び出しの中継先＝App Service `moneyboard-anthropic-proxy`（`infra/anthropic-proxy`）の URL `https://moneyboard-anthropic-proxy.azurewebsites.net/<PROXY_TOKEN>`。**トークンを含むためシークレット扱い・実値は SWA アプリ設定で管理**。ローカルは未設定＝api.anthropic.com 直。経緯は Phase 4 節「ADR: Anthropic 呼び出しの中継」#179）
 - ⚠️ `AuthBypass` は**本番では設定しない**（＝JWT検証必須）。ローカルのみ `true`。未設定でデプロイすると projectId 不一致で全員ログイン不可になるので注意
 - `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` … 旧SWA-Google認証用で**現在は未使用**（残置可）
 
@@ -333,11 +337,13 @@ C:\Development\moneyboard\
     CardCsvParser.cs          カード明細CSVを種別ごとの列マッピングでパース（JCB/三井住友/PayPay/au PAY/楽天）
     SchemaMigration.cs        スキーマ移行の足場（SchemaVersion管理）
     StorageContracts.cs       GET/POST DTO（DataEnvelope/SettingsPart/MonthPart）
-    StatsMath.cs              統計（グラフ）の純粋ロジック（SelectPeriodYms=期間選択。GraphPage が委譲・v1.3.3。NormalizeCategoryKey=カテゴリ別集計のグルーピングキー正規化・#117で追加。BuildAccountSeries=口座別系列の組み立て（Id 解決・順序保持・同名口座の表示名を連番で一意化）・#157で追加）
+    StatsMath.cs              統計（グラフ）の純粋ロジック（SelectPeriodYms=期間選択。GraphPage が委譲・v1.3.3。NormalizeCategoryKey=カテゴリ別集計のグルーピングキー正規化・#117で追加。BuildAccountSeries=口座別系列の組み立て（Id 解決・順序保持・同名口座の表示名を連番で一意化）・#157で追加。MonthStartDate=現金/電子マネー支出の合成日「その月の1日」／MergeAmounts=月別推移バケットへのキー別金額合算・#171で追加）
     FixedCostPeriod.cs        固定費の有効期間 StartYm/EndYm の解析・組み立て・表示整形＋期限切れ判定（YearPart/MonthPart/ComposeYm/FmtBound/Summary/IsExpired/ParseBound。FixedCostTab が委譲・v1.3.3・IsExpiredは#100。ParseBound・Summary(FixedIncome)は#95で FixedCost/FixedIncome 共用に抽出）
     Portfolio.cs / PortfolioMath.cs  証券ポートフォリオのモデルと集計計算（Phase 3）。PortfolioMath に CostBasisJpyAsOf（指定日元本・円換算）/ YahooSymbol（日本株 .T 付与）を v1.3.3 で抽出。v2.1.0（issue #57）で PnlPct・DayChangePct・GroupValuationJpy を追加（テスト 118件）。issue #36 で BuildSnapshot（スナップショット構築）を追加（テスト 125件）
     BonusSchedule.cs          ボーナス月（賞与を受け取る月の集合）の判定・正規化（Normalize/IsBonusMonth/ShouldShowBonusInput）。月次管理タブのボーナス入力欄の出し分けに使用（#134）
     ObjectSync.cs             名前が一致する public プロパティを機械的にコピー（AppState⇄SettingsPart⇄SettingsDoc・MonthData⇄MonthPart⇄MonthDoc/MonthReadDoc の同期漏れ防止・#136/#137）
+  infra\
+    anthropic-proxy\          Anthropic 中継（#179・Azure App Service West US 2・Node・パス先頭トークン照合）。server.js（起動）・src/proxy.js（判定・変換の純粋ロジック）・src/server.js（HTTP 配線）・test/（node:test）・README.md（構成・デプロイ手順）
   MoneyBoardShared.Tests\     ※ xUnit(net8.0)。LedgerMath / LedgerEngine / PortfolioMath / StatsMath / FixedCostPeriod / CardCsvParser / Ym / SchemaMigration / FixedCost / FixedIncome / AnnouncementMath / BonusSchedule / ObjectSync のユニットテスト（計237・`dotnet test`／カバレッジは `--collect:"XPlat Code Coverage"`）
 ```
 
@@ -354,7 +360,7 @@ C:\Development\moneyboard\
   - `MoneyBoardShared.Tests`：`LedgerMath` / `LedgerEngine`（残高連鎖・ExpandCards・重複除外・支出/収入固定費）/ `PortfolioMath`（集計・Valuation・CostBasisJpyAsOf・YahooSymbol・PnlPct・DayChangePct・GroupValuationJpy・BuildSnapshot）/ `StatsMath`（期間選択）/ `FixedCostPeriod`（年月の解析・整形。IsExpired/Summaryは FixedCost/FixedIncome 両対応） / `CardCsvParser` / `Ym` / `SchemaMigration`（v4＝CategoryRules正規化統合含む） / `FixedCost` / `FixedIncome`（収入固定費・#95） / `AnnouncementMath`（未読判定・#38） / `BonusSchedule`（ボーナス月判定・#134） / `ObjectSync`（プロパティコピー・#136）（計**237**・v1.3.3 で 63→102・v2.1.0 で 102→118・issue #36 で 118→125・#27 で 125→130・#38 で 168→178・（間の #100 等の増分を経て）183・#95 で 183→206・#134 で 206→235・#136 で 235→237）。
   - `MoneyBoardApi.Tests`：API の**純粋ロジックのみ**（計41・#54 で 20→26・#27 で 26→35・#95 で 35→36・#136 で 36→38・#137 で 38→41）。`DataApi.IsStructurallyValid`（保存前データ健全性ガード）／価格パーサ `ParseYahooQuote`・`ParseFundCsv`（取得=HTTPと分離した解析部）／`ParseCardImageResponse`（スクショAI応答JSON→CardDetail[]・日付正規化/金額/不正行スキップ）／`ParseCategoryClassifyResponse`（利用先一括分類AI応答JSON→Dictionary<store,categoryId>・null/存在しないID/でっち上げ店名除外・要求店名へ NormalizeStore で突き合わせ表記ゆれ吸収）／`IsAuthorizedSharedSecret`（共有シークレット照合・定数時間比較）／`SettingsSyncTests`（AppState⇄SettingsPart⇄SettingsDoc のプロパティ名一致・設定フィールド同期漏れガード）／`MonthSyncTests`（MonthData⇄MonthPart⇄MonthDoc/MonthReadDoc のプロパティ名一致・月次フィールド同期漏れガード・#137）。テストのため対象は `internal static`＋`InternalsVisibleTo("MoneyBoardApi.Tests")`。
 - **カバレッジ**：`--collect:"XPlat Code Coverage"`（coverlet）。ロジック層は行/分岐とも高水準（LedgerMath/SchemaMigration=100% など）。DTO/モデルやCRUD/HTTP部は対象外のため class 全体の数値は薄く出る点に注意（=想定どおり）。**カバレッジ100%でもバグ不在の証明ではない**点は前提として共有。
-- **CI**：`.github/workflows/dotnet-test.yml` が dev push / main への PR で**両テストプロジェクト**を `dotnet test`（カバレッジ収集）。main への PR で「必須チェック」に設定すればマージゲートになる（要：Settings→Branches の保護ルール）。
+- **CI**：`.github/workflows/dotnet-test.yml` が dev push / main への PR で**3 つのテストプロジェクト**（Shared / Api / フロント）を `dotnet test`（カバレッジ収集は Shared / Api のみ）。同ジョブで `infra/anthropic-proxy` の中継プロキシのテスト（`node --test`・トークン照合/パス変換/転送ヘッダ・#179）も実行し、件数を TAP から読んでテスト結果表に出す（カバレッジ集計には含めない）。main への PR で「必須チェック」に設定すればマージゲートになる（要：Settings→Branches の保護ルール）。
 
 ---
 
@@ -567,6 +573,14 @@ Transfer
     - **色を持つチャート（ドーナツ2枚＋月別推移2枚）はマスク切替（金額を隠す）でも色を維持する**（コードレビューで発覚）：マスク切替は `RebuildChartOptions` のみ呼び `BuildChartData` を呼ばないため、色を再生成後に引き継がないと `Colors` が null に戻り ApexCharts 既定色になる。ドーナツは元から退避・復元していたが、追加した月別推移2枚（`CategoryTrendOptions`/`CardTrendOptions`）も同様に退避・復元するよう修正（未修正だとマスク切替後だけ推移バーがドーナツと違う既定色になる）。
     - **`states.hover` の既定フィルタ（要素＝系列単位のダークン）が shared のグレー帯（月単位ハイライト）と同時に効き、ちらつく不具合**（実機確認で発覚）。`sharedTooltip=true` のときは `States.Hover.Filter.Type = StatesFilterType.none` で要素単位のフィルタを無効化し、月単位のハイライトのみ残す。
   - 直近の利用月は未請求・未取込の利用が含まれず低く見えることがある旨を集計軸トグルにヒント文で明示（利用月選択時のみ）。既存の「月別支出推移（総支出・請求月ベース・残高連鎖と一体）」は無改修（issue想定どおり）。
+- **現金・電子マネーの手入力支出（`Debit`）を、明細ドリルダウンの日付表示・カテゴリ別月別推移でカード明細と同等に扱う（#171）**：`Debit` は実日付を持たず所属月 `ym` しか無いため、2箇所でカード明細（`CardDetail`）と扱いが不揃いだった。
+  - **明細ドリルダウンの日付**：現金・電子マネー行（`BuildCategorySpend` の `cashRows`）の表示用日付を、`ym`（"yyyyMM"）そのままではなく `StatsMath.MonthStartDate`（純粋関数・その月の1日を `"yyyy-MM-01"` で合成）に置き換え。`DetailDialog` は無改修で `M/d`（例「7/1」）に整形でき、`DateTime.TryParse` ベースの日付順ソートも実日付として効く。合成は表示用のみで保存データ・入力欄には触れない。
+  - **合成日の注記**：`DetailDialog.DetailRow` に `DateIsSynthesized`（既定 `false`）を追加。`true` の行の日付にのみ `CycleInfo` と同型（`:hover`＋`:focus-within`・`tabindex="0"`）の ⓘ ツールチップ（`.dd-date-tip`/`.dd-date-note`・`graph.css`）を表示し、「利用日を記録しないため月初（1日）で表示している」旨をその場に出す。カード明細行には付けない。
+  - **カテゴリ別月別推移**：`BuildTrendSeries` に任意の `extraByYm` を追加し、`BuildCategoryTrend` から現金・電子マネー支出のカテゴリ別月別金額（`CashDebitsIn` を月ごとにカテゴリキーで集計）を渡してカード明細分に合算する（合算処理は `StatsMath.MergeAmounts`＝純粋関数）。`BuildCardTrend` は `extraByYm` を渡さないため従来どおりカード明細のみ（`BuildTrendSeries` 共通化の副作用でカード別に漏れない）。現金・電子マネーは利用日を持たないため、軸トグル（請求月/利用月）に関わらず常に所属月バケット（ドーナツ側の `CashDebitsIn` と同じ扱い）。
+  - **棒タップ由来の内訳ドリルダウンも現金・電子マネー込みで一致させる（コードレビュー指摘・自動検証で実測して発覚）**：初回実装では `OpenCategoryTrendSummary`/`OpenTrendDetail` が `CardDetailsAtBucket` のみを参照しており、棒の高さ（現金込み）とタップ後の内訳・明細合計（カードのみ）が一致しない不整合が残っていた（Playwright＋Cosmos実データでの自動検証で「棒 ¥100,504 に対し内訳合計 ¥98,004」として実測）。#171 が解消しようとした「ドーナツには出るのに推移には出ない」という不整合を、棒と内訳の間に移しただけの状態だったため修正。
+    - `OpenCategoryTrendSummary`：カード明細のカテゴリ別金額に `CashCategoryAmounts(ym, knownCategoryIds)`（`BuildCategoryTrend` と共通の集計）を `StatsMath.MergeAmounts` で合算。棒の高さと内訳合計が構造的に一致する（同じ集計関数を両方から呼ぶため）。
+    - `OpenTrendDetail`：**`_trendIsCategoryChart == true`（カテゴリ別推移から開いた場合）のみ**現金・電子マネー行をカード明細行に追加する。行の日付はドーナツ側ドリルダウンと同じく `StatsMath.MonthStartDate` の合成日＋`DateIsSynthesized: true`（ⓘ 注記が出る）。`_trendIsCategoryChart == false`（カード別推移）は現金・電子マネーを持たないため従来どおりカード明細のみ（「カテゴリ別＝現金・電子マネー込み／カード別＝CardDetail のみ」という issue の原則をドリルダウンにも一貫させた）。
+    - `OpenCardTrendSummary` は変更なし。
 - **期間・集計軸・マスク切替時のグラフカードのちらつきを解消（#151）**：期間/集計軸/マスクいずれかを切り替えると各チャートの `@key`（`PeriodKey`/`SpendAxis`/`_maskRev` を含む）が変わり、Blazor が `<ApexChart>` を破棄→再生成する。再生成が完了するまでの一瞬チャートの DOM が消えて格納先の `.graph-card` が縮み、元に戻ることで裏のカードがガタついて見えていた。7枚のチャート（コンボ・収入内訳・口座残高推移・カテゴリ別/カード別ドーナツ・カテゴリ別/カード別月別推移）それぞれの `<ApexChart>` を、`min-height` を持つラッパー `div.chart-box`（`graph.css`。高さは CSS変数 `--chart-h` をインラインで指定）で囲み、再生成中も周囲の寸法を維持するようにした（当初は予約値を `Chart.Height` そのまま＝300/240/340px にしたが、これが誤りだった経緯と最終的な予約値は下記「第三のガタつき要因」を参照）。ドーナツ2枚（`SpendBreakdownCard.razor`）は既存の `.spend-chart` に `chart-box` を併用。予約は `min-height` の下限のみで幅は `width:100%` 流動のまま（スマホ幅でも同じ値で有効。`Chart.Height` は固定pxでレスポンシブ未使用のため全幅で同一高さ＝スマホでも一致）。データなし（`else` の `graph-placeholder`）側は元々チャート自体が存在せず再生成も起きないため対象外。
   - **上記だけでは解消しきらなかった第二のガタつき要因（実機確認＋Playwrightでの高さ計測で発覚）**：カテゴリ別/カード別支出の「ドーナツ＋一覧」カード（`SpendBreakdownCard.razor`）は、期間/集計軸トグルで対象カテゴリ・カード数が変わるたびに一覧（`.spend-list`）の行数が変化し、ドーナツ側の `min-height` 予約とは無関係に**カード全体が最大100px規模で伸縮**していた（`@key` によるチャート破棄/再生成とは別原因＝一覧の行数という実データ差に起因）。既存の明細ドリルダウン（`DetailDialog`）の `.dd-list` が採る「一覧本体を `max-height`＋`overflow-y:auto` の内部スクロールにする」パターンをそのまま踏襲し、一覧の行部分だけを新設の `.spend-rows`（見出し行・合計行は対象外＝常に全行表示のまま）でラップして `max-height:300px` を設定。行数がどれだけ変わってもカードの外寸は変化せず、収まりきらない分はカード内部でスクロールする。
   - **第三のガタつき要因（マスク切替でも発生していたことから発覚）**：上記2点を直した後もユーザーから「期間・マスク・集計軸のいずれも、まだ違う出方でガタつく」と再指摘があり、Playwrightで実際にアプリを起動し `requestAnimationFrame` 毎に `.graph-card`/`.chart-box` の実測 `getBoundingClientRect().height` を1フレーム単位で記録して原因を切り分けた。判明したのは、`.chart-box` の予約値を `Chart.Height` の設定値そのまま（コンボ340px・ドーナツ以外の棒/線4枚240px）にしていたのが誤りだったこと：ApexCharts は凡例(Legend)を持つ棒/線グラフを実際には設定値より**約15px大きく**描画する（ドーナツは凡例込みで設定値どおりに収まる）ため、`@key` 変更（マスク切替も `_maskRev` を含むため対象）で破棄→再生成されるたびに、実高さ(355/255px)から予約値(340/240px)まで一旦本当に縮み、再生成完了時にまた実高さへ戻るという**本物の縮小→復帰**が起きていた。予約値を実測した安定時高さ（コンボ355px・ドーナツ以外の棒/線4枚255px・ドーナツ2枚は元々300pxで正しかったため変更なし）に合わせて修正。修正後はPlaywrightのフレーム単位計測で、マスク/期間/集計軸いずれのトグルでもチャートカード（`.chart-box`）側の高さが完全に一定（0px変動）になったことを確認した。ドーナツ＋一覧カードのみ、期間/集計軸で対象件数が変わる分の正当な（かつ`.spend-rows`で上限を設けた）サイズ差が残るが、フレーム単位で見ても縮小→復帰のような不自然な動きはなく、1回のクリーンな遷移になっている。
@@ -819,6 +833,14 @@ Transfer
 - 予約値は #151 で確立した方式（凡例なしのドーナツ＝`Chart.Height` そのまま／凡例ありの棒・線グラフ＝実測+15px）を踏襲：資産構成ドーナツは `Legend.Show=false`（凡例は右の一覧に集約）のため `Chart.Height=260` のまま `--chart-h:260px`。総資産・元本推移／評価損益推移は凡例を明示OFFにしていない折れ線（`NewLineOpt`）のため `Chart.Height=220` に+15pxして `--chart-h:235px`。**#151 のような Playwright フレーム単位計測による実測検証はこの issue では実施していない**（+15px 則の横展開のみ）。残存するガタつきが実機確認で見つかった場合は #151 と同様の手順（フレーム単位計測）で再調整する。
 - #151 の「第二のガタつき要因」（一覧行数差によるカード外寸への波及）も同様に発生しうるため、資産構成の一覧（`spend-list` 内の行部分）を `.spend-rows`（`max-height:300px` の内部スクロール）でラップ。特にスマホの構成トグルは「クラス別」（資産クラス3種で固定）と「銘柄別」（保有銘柄数に依存し可変）を切り替えるため、この対策がないとトグルのたびにカードが伸縮する。
 
+### 保有ゼロの銘柄（売却済み）を一覧から分離（#178）
+- **背景**：全数量を売却した銘柄も `Holding` が残り続け、数量0・元本0・評価額0の行として保有中一覧に居座っていた。「削除」は物理削除（買付・売却・配当の記録ごと消える＝実現損益の履歴が失われ #175 の売却履歴と矛盾）のため使えず、データは残したまま一覧から分離する方式を採った。
+- **売却済みはフラグを持たせず現在数量からの派生状態として判定**（`PortfolioMath.IsHeld(qty) => qty > 0`）。`Holding` へのフィールド追加は行わない。理由は2点：①買い戻し（同名銘柄への新規買付追加）で自動的に保有中へ戻る＝別途「復帰」処理が不要、②スキーマ追加に伴う移行・保存ガード（#136/#137 で事故った設定/月次データ追加と同種のリスク）を負わない。数量が負（売り数量が買付を超える入力ミス）も同じ判定式で売却済み扱いになる（一覧では赤字＋⚠で入力ミスとして視認できるようにする）。
+- **一覧描画・並べ替え・価格自動更新の対象を保有中のみに統一**：`Portfolio.razor.cs` の `Ordered`（従来は `!IsDeleted` のみで数量0/負を素通ししていた）を `IsHeld` でも絞り込み、D&D・▲▼並べ替え・`UpdatePrices` の取得対象銘柄すべてに波及させた（数量集計自体は #178 以前から数量0を除外済みで正しかったため計算ロジックは不変）。売却済みは新設の `SoldHoldings`（最終売却日の新しい順）で別リスト化し、保有銘柄一覧の下に折りたたみ「売却済み（N件）」セクションとして表示（銘柄名・口座バッジ・最終売却日・数量・実現損益・配当合計・[取引][削除]のみ。現在価格・評価額・前日比は出さない＝価格取得自体をしないため）。
+- **日報API・cron記録の価格取得対象からも除外**：`GetPortfolioSnapshotCurrent`／`RecordSnapshots`（`MoneyBoardApi/DataApi.Portfolio.cs`）の Yahoo Finance／投信協会への価格取得ループも `PortfolioMath.IsHeld` で絞り込み、保有ゼロ銘柄への無駄なリクエストを削減。
+- **売却済み判定は `PortfolioMath.IsHeld` に一本化**：画面（`Ordered`）だけでなく `GetPortfolioSnapshotCurrent` の `holdingInfos` 集計（旧 `sum.Quantity == 0` 判定）と `PortfolioMath.BuildSnapshot`（旧 `qty == 0` 判定）も `IsHeld` へ揃えた。判定基準がレイヤごとにバラバラだと、負数量（入力ミス）の銘柄が画面では除外される一方で日報API・推移スナップショットには古い価格のまま残ってしまい、同じ状態で総資産の値が画面／日報／推移履歴の間で食い違う不整合が生じるため（自動検証で実測・レビュー指摘）。
+- **実現損益は生涯平均取得単価法（`PortfolioMath.Summarize`）による概算のため、買い戻すと過去の実現損益の表示値が変わる**（平均取得単価が買い戻し後の全買付履歴から再計算されるため）。これは #178 由来の新しい制約ではなく既存の `Summarize` の仕様（買い戻しシナリオで初めて表面化する）。正確な売却時点の実現損益を恒久的に保持する設計（売却時点でのスナップショット保存等）は本 issue のスコープ外。
+
 ### 残タスク（→ GitHub Issues）
 - AI 機能（C案 #27）は **✅ 実装済み**（Phase 4 の土台を再利用・v2.4.0 で本番リリース）。自然言語入力解析（#28）／月次コメント生成（#29）／FABチャット（#30）は会話型UIが方向性に合わないため見送り・クローズ済み（「保留中・未実装」節の ADR 参照）。
 - 市場指標バー（`/portfolio` 上部）＝ **✅ v1.5.0 で完了**（#26 closed）。
@@ -856,6 +878,19 @@ Transfer
 - **クリーンアップ・増加抑止**：前方一致ルールを追加すると、その prefix に包含され**同一カテゴリ**を指す既存の完全一致ルールを件数提示のうえ削除（`LedgerEngine.ExactRulesCoveredByPrefix`。別カテゴリを指すものは個別上書きとして残す）。また `ApplyBulk`（完全一致ルールの保存）時、選んだカテゴリが前方一致ルールで既に解決される場合は完全一致ルールとして重複保存しない（`LedgerEngine.ResolveCategoryByPrefix` で判定）。実データで試算すると現行約139ルール→約95件相当に整理される見込み（ETC 20→1・セブン系 13→1等）。
 - **スキーマ**：SchemaVersion v4→v5（加算のみ・移行処理なし）。
 - **テスト**：`LedgerEngineTests`（完全一致優先/前方一致フォールバック/大小無視/最長プレフィックス優先/該当なし→null/クリーンアップ対象判定の6件）・`SchemaMigrationTests`（v4→v5 が加算のみで既存ルールを保持することの1件）。
+
+### ADR: Anthropic 呼び出しの中継（Cloudflare の外＝米国リージョンの App Service から呼ぶ・#179）
+- **経緯**：
+  - **2026-06（e3e0902）**：本番 SWA（East Asia＝香港・Free）の egress が Anthropic に 403（`forbidden` / `Request not allowed`）で拒否されたため、`Anthropic__BaseUrl` で Cloudflare AI Gateway を経由させて回避した（コードは `DataApi.Anthropic.cs` の `CreateAnthropic` が `Anthropic__BaseUrl` を読むだけ）。
+  - **2026-11-28**：本番の AI 呼び出し（AI分類・AI読取）が AI Gateway 経由でも同じ 403 になった。10-25 までは 200、コード・SDK・デプロイ・SWA 設定は無変更。同じ Gateway・同じアカウントで日本発（Cloudflare FUK 拠点）は 200 のため、本番（香港発）が Cloudflare の香港拠点（HKG）経由で Anthropic の地域ブロックに当たっていると判断した（HKG から Anthropic を呼ぶと同じ 403 になる第三者報告が 2026-09〜10 頃から多数。本番が実際に HKG だったかは Azure 側に拠点情報が残らず未確認）。
+- **Cloudflare Worker（実行位置を米国東部に固定）は効かなかった**：当初は Worker を `[placement] region = "aws:us-east-1"` で米国に固定して中継する案で実装・本番投入したが、本番は同じ 403 のままだった。Worker 内から `https://www.cloudflare.com/cdn-cgi/trace` を取ると `colo=IAD`（実行は米国）なのに `loc` は**元の送信元の国**になっており、Cloudflare は網内の転送先（Cloudflare 配下の api.anthropic.com も含む）へ元の送信元の地域を引き継ぐことが分かった。AI Gateway でも同様と考えられ、**Cloudflare の網内を通す中継では地域ブロックを回避できない**。
+- **決定**：**Cloudflare の外の米国リージョン**（Azure App Service `moneyboard-anthropic-proxy`・West US 2・Linux F1 無料プラン・Node 24）に小さな中継（`infra/anthropic-proxy`）を置き、`https://api.anthropic.com` へ直接中継する。中継経由で取った trace は `loc=US` になることを確認済み。`Anthropic__BaseUrl` を中継の URL に差し替えるだけで、アプリのコードは変更しない。
+  - **踏み台化の防止**：URL パス先頭のトークン（App Service のアプリ設定 `PROXY_TOKEN`）が一致したリクエストだけを中継し、それ以外は 404（上流へ転送しない）。SDK に任意ヘッダを足さずに `BaseUrl` だけで渡せるため、トークンはヘッダでなくパスに置いた。そのため `Anthropic__BaseUrl` はシークレット扱い。照合は定数時間比較（`IsAuthorizedSharedSecret` と同じ方針）。
+  - **転送するヘッダは許可リスト**（`x-api-key`・`anthropic-*`・`content-type`・`accept`・`user-agent`・`x-stainless-*`・`idempotency-key`）。App Service のフロントが付ける `x-forwarded-for`・`x-client-ip`・`x-arr-*` 等（呼び出し元＝香港の IP を含む）は渡さない。本文はストリームのまま転送し、上流のステータス・本文をそのまま返す。
+  - **F1（無料）を選んだ理由**：追加費用 0。1 日 60 CPU 分の上限とアイドル後のコールドスタート（初回数十秒）はあるが、家計簿の AI 機能の呼び出し頻度では問題にならない。East US は F1 のクォータが 0 だったため West US 2。
+- **見送った代替**：SWA のリージョン移転（作り直しでホスト名が変わり、Firebase 承認済みドメイン・OAuth・デプロイ設定の移行が重い）／SWA Standard 化＋米国リージョンの独自 Functions 連携（月額費用が発生）／Azure Functions（Flex Consumption）での中継（必須のストレージアカウントに少額の費用がかかり、構成も App Service より重い）。
+- **運用**：構成・デプロイ・疎通確認・トークン差し替えの手順は `infra/anthropic-proxy/README.md`。中継のテストは CI（`dotnet-test.yml`）で `node --test` 実行。
+  - **落とし穴**：デプロイ用 zip は `/` 区切りで作る（Windows PowerShell 5.1 の `Compress-Archive` は `\` 区切りになり、Linux の App Service への `az webapp deploy` が 400 で失敗する）。`PROXY_TOKEN` と `Anthropic__BaseUrl` のトークン部分は同時に差し替える（片方だけの間は AI 呼び出しが 404）。
 
 ### 今後（この土台を再利用）
 - **月次コメント生成 / 自然言語入力解析 / FABチャット** も同じプロキシ土台（サーバー側キー・取得と解析の分離）の上に追加する。
@@ -1010,9 +1045,92 @@ Functions Isolated では `IConfiguration` ではなく
 - **楽観的並行制御**: 各ドキュメントの ETag を保持し If-Match 送信。競合（412）時は
   ローカルを上書きせず最新を再読込し、`StateReloadedExternally` で UI に通知。
 - **読込失敗時**: State を変更せず保存もしない（空での上書き防止）。UI は再読み込みを促す。
+- **破棄されたローカル編集の可視化（#158）**: 「ローカルの変更で上書きしない」方針自体は正しいが、
+  従来は破棄された内容が UI 上不可視だった（再読込したことしか分からない）。`StateReloadedExternally`
+  に `DiscardedChanges`（対象の月／設定と件数）を持たせ、`Home.razor` の競合通知に「未保存の変更
+  （設定 N件、yyyy年M月 N件…）は失われました」を表示する。
+  - **差分抽出は `MoneyBoardShared.ConflictDiff`（純粋ロジック）**: 直前まで保存済みだった
+    ベースライン（`_settingsBaseline`/`_monthBaseline`。再読込で上書きされる前の値）と、送信予定
+    だったローカル編集（`changes`）を比較する。`SettingsPart`/`MonthPart` の List/Dictionary
+    プロパティを `ObjectSync` と同様に反射で列挙するため、両パートへのフィールド追加時も更新不要。
+  - **件数の数え方**: 要素に `Id` プロパティがあれば Id 単位（追加/削除/内容変更をそれぞれ1件）で
+    数え、無い場合（`BonusMonths` 等の `List<int>`）は多重集合の対称差にフォールバックする。
+    復元・マージは対象外（提示するのは件数のみ）。
+  - **月次台帳（`MonthPart.Ledgers`）は口座単位ではなく明細単位で数える（#177）**: `Ledgers` は
+    `Dictionary<string, Ledger>`（キー＝口座）だが、`Ledger` 自体が `Debits`/`Incomes`/
+    `WalletAtmDeposits` という明細リストを内包する複合型のため、従来の「辞書はキー単位」のまま
+    数えると、1口座内で明細を何件編集しても「1件」に丸まり、設定側（`List<FixedCost>` 等）との
+    粒度が不一致で**損失を過少表示**してしまっていた。`ConflictDiff.CountDictDiff` は辞書の値の型が
+    List/Dictionary を持つ複合型かどうかを判定し（`IsCompoundType`）、複合型なら
+    `CountCompoundValueDiff` で内部の明細リストへ再帰し明細単位で合算する。`CardBilled`
+    （`Dictionary<string, decimal>` のようにスカラー値の辞書）はこの判定に該当しないため、
+    従来どおりキー単位のまま（過剰な再帰をしない）。
+    - **スカラーのみの変更の数え方**: `Salary`/`Bonus`/`Confirmed`/`AtmDeposit`/`AtmWithdraw` の
+      ようなリスト化されていないフィールドは、変更フィールド数ではなく「台帳あたり1件」で数える
+      （明細の増減と合算）。フィールド単位で数えると意味のない粒度の細かさになり、0件にすると
+      #158 の趣旨（何を失ったか伝える）に反するため。
+    - **新規台帳追加と口座削除の対称性**: `CountCompoundValueDiff` は新規キー追加時
+      （`before` 無し）を、既定インスタンスとの比較として扱う（`before ??= Activator.CreateInstance(type)`）。
+      これをしないと「スカラーが全て既定値の新規台帳」でも `Serialize(null) != Serialize(既定値)`
+      でスカラー変更と誤判定し、同じ内容の台帳でも追加時が削除時より1件多くなる非対称が生じる
+      （コードレビューで検出・修正）。
+  - **表示は通知バナーではなくダイアログ**: アプリ更新ダイアログ（`AppUpdateDialog.razor`）と同じ
+    `.dialog-overlay`/`.dialog-box` を再利用し、背景クリックでは閉じない（誤操作で見逃さないため。
+    他の CUD 系ダイアログと同じ方針）。「閉じる」ボタンのみで、更新ダイアログと異なりリロードは
+    不要（State は既にメモリ上で最新化済みのため）。旧 `.notice`（黄色バナー）CSS は削除。
+  - **Portfolio（証券ポートフォリオ）にも同様に適用**: `PortfolioStore` は差分送信をしない
+    全体保存のため `SettingsPart`/`MonthPart` のような分割が無いが、`ConflictDiff.CountItemDiff`
+    （`Extract` から使う内部ロジックを型非依存の形で公開）を `PortfolioData` 全体に適用する。
+    競合時の件数算出用に `_baseline`（直近ロード/保存成功時点の JSON スナップショット）を追加。
+    UI 側は月内訳が無いため件数のみのシンプルなダイアログ（`Portfolio.razor` の `_conflictOpen`）。
+  - **件数から自動取得の価格系フィールドを除外（コードレビュー指摘・修正）**: `CurrentPrices`/
+    `PrevPrices`/`Snapshots` は資産タブを開くたび・価格更新ボタンで自動的に書き換わる派生データで
+    あり、ユーザーが手入力した編集ではない。除外せず数えると、価格更新直後に競合しただけで
+    「未保存の変更（保有銘柄数の約2倍+1件）は失われました」と実態と無関係な件数が出てしまう
+    （再読込後は次の価格更新で再取得され実損もない）。`CountItemDiff` に除外プロパティ集合
+    `ignoreProps` を追加し、`PortfolioStore` は `Holdings`/`Buys`/`Sells`/`Dividends` などの
+    実編集のみを数える（`AutoManagedPriceFields` 定数）。
+  - **再読込に失敗したときは「失われた」と通知しない（コードレビュー指摘・修正）**: 競合検知後の
+    再読込（`storage.LoadAsync()`/`svc.LoadAsync()`）自体が例外で失敗した場合、`State`/`Data` は
+    据え置かれローカル編集は保持される（次回保存で再送される）。この場合に `StateReloadedExternally`
+    を発火すると「再読み込みしました」「N件は失われました」という虚偽の通知になるため、両ストアとも
+    再読込が実際に成功したときだけ発火する。`PortfolioStore` の `_baseline` 更新も同様に再読込成功時
+    のみ行う（失敗時に編集中の `Data` で上書きすると、次の競合で件数が過少表示になるため）。
 
 ### API ガード（DataApi.SaveData）
 - 本文サイズ上限（約1.9MB）＋構造バリデーション（コレクション数の健全性チェック）。
+- **参照整合性検証（#159）**: `FixedCost`/`FixedIncome`/`Card` の `AccountId`、`MonthPart.Ledgers` の
+  キー（＝口座ID）、`Transfer.From`/`To`、`Debit.CardId`、`CardDetail.CardId`、`CardBilled` のキー
+  （＝カードID）、`WalletAtmDeposit.AccountId` が実在する `Account`/`Card` を指しているかを `DataApi.HasValidReferences`
+  （純粋ロジック・internal）で検証し、違反時は保存全体を 400 で拒否する（本文に理由文字列
+  `InvalidReferenceError` を返す。クライアント側での提示は別issue「保存失敗の可視化」で扱う）。
+  - **拒否 vs 正規化**: #154（口座種別）は矛盾データを正規化して救済したが、本件は「拒否」を選んだ。
+    正規化（該当エンティティを黙って削除・null化）はユーザーが作成した `FixedCost`/`Card` 等を
+    無断で消すことになり、#154 のケース（同じ実体の2フィールドの矛盾を収束させるだけ）とは性質が
+    異なるため。拒否なら該当箇所を UI 上で編集・削除して再保存すれば自己回復できる
+    （既存の削除ガード `AccountsTab.RequestDelete` が対象エンティティの編集導線を提供している）。
+  - **「実在」は loose existence（ソフト削除も実在扱い）**: `Account`/`Card` はどちらも `IsDeleted`
+    フラグのみのソフト削除で、削除後も配列に残り続ける（`Card.IsDeleted` のコメントどおり過去明細の
+    名前引きに使うため）。よって削除済みでも「実在」とみなし、`IsDeleted` の状態は検証しない。
+    削除状態まで見て拒否すると、「口座/カードを削除した後に、それを参照する過去月を編集して再保存する」
+    という通常操作（履歴データは削除でも書き換わらない仕様）まで拒否してしまう
+    （`Debit.CardId`/`Ledger` のキー等は削除後も過去データに残り続ける設計のため）。
+  - **`Transfer.From`/`To` の空文字は検証対象外**: #168（クレカ発チャージの対応方式検討）が
+    「片側 Transfer（`From=""`）」案を採りうるため、#168 の結論が出るまで空文字は許容のまま据え置く
+    （#159 のコメントで明記した前提）。#168 が別案（`CardDetail` にチャージ区分を追加する等）に決まり
+    「`Transfer.From`/`To` は常に非空」を不変条件にできるとわかった場合は、本項を空文字も拒否する形へ
+    更新すること。
+  - **検証範囲とRUコスト**: `env.Settings` がある保存はその場にある `Accounts`/`Cards`（＝保存される
+    最新版）で検証するため追加読み取りなし。`env.Settings` が無い（月次のみの）保存は、月次データの
+    `AccountId`/`CardId` を検証するために設定docを追加で点読みする（従来は月次のみの保存で読み取りが
+    一切発生しなかったための純増）。コストは**実測ではなく見積り**で判断した：1KB 程度の点読みは
+    Cosmos の課金単位で 1RU が下限であり、設定docがこの規模に収まる限り純増は 1RU 前後にとどまる。
+    月次のみの保存はユーザー操作のたびに発生し設定変更保存より高頻度だが、点読み1回は軽量で
+    招待ベータ規模のRUコストは無視できる水準のため、#155 の「設定変更時のみ点読み追加」より
+    広い範囲（月次保存にも適用）を許容する。実測が必要になるのは利用規模が桁で増えたときで、
+    その時点で `RequestCharge` を計測して見直す。
+  - **孤児 `CategoryId` は対象外**（`CategorySettings.razor` の仕様どおり「未分類」表示に正規化される
+    ため実害がなく、issue の対象外と明記されている）。
 
 ### スキーマ移行
 - `AppState.SchemaVersion` と `SchemaMigration.Apply()` が将来の段階移行の足場。**現状 CurrentVersion=12**。
@@ -1055,7 +1173,7 @@ Functions Isolated では `IConfiguration` ではなく
     - **限界**：ガードはクライアント側にしか無く、`SaveData` は受け取った `SchemaVersion` を検証せず
       そのまま保存する。したがって**配布済みの v10 以前のクライアントによる引き下げは今も防げない**。
       サーバー側で保存済み doc の `SchemaVersion` と比較して引き下げを拒否すれば既存クライアントにも
-      即効くが、全文 Upsert に読み取り（RU 増）とマージが必要になるため **#155** で対応する。
+      即効く（**#155** で対応、詳細は下記フォローアップ）。
   - **サーバー側での正規化**: `DataApi.SaveData` は権威をフロント側（＝クライアントの `SchemaMigration`
     実行有無）に置かず、保存直前に `DataApi.NormalizeAccountTypes` で口座種別を収束させる。
     `{isWallet:true, type:EMoney}` のような自己矛盾したデータを送られても、`IsWallet` を `Type` と
@@ -1069,12 +1187,55 @@ Functions Isolated では `IConfiguration` ではなく
     - **限界**：この正規化で守れるのは Wallet だけ。`IsWallet` は bool のため Wallet 以外の種別を
       表現できず、**v11 未満のクライアントが設定を保存すると `Type=EMoney` 等は静かに Normal へ落ちる**
       （`type` が JSON から欠落し、旧フラグにも情報が無いため復元できない）。#148 以降、全クライアントが
-      v11 以降に揃うまではこのリスクが残る。恒久対策は SaveData を全文 Upsert から
-      「保存済み doc とのマージ」へ変えること（上記の版数ダウングレードと同じ根）で、**#155** で対応する。
+      v11 以降に揃うまではこのリスクが残る。恒久対策は版数フロア＋「加算的追加でも必ず版数を上げる」
+      運用への変更（上記の版数ダウングレードと同じ根）で、**#155** で対応する。
     - **当面の運用**：上記2つの限界はいずれも「旧クライアントが居残ること」が前提のため、
       **#147/#154 を含むリリースでは `MoneyBoard.csproj` の `<ForceUpdate>` を `true` にする**（#142）。
       #147 は v5 以来はじめて実データを書き換える移行で、互換層が守れるのは Wallet だけ＝
       「互換性を壊す変更」に該当する。ただし force update が効くのは #142 以降のクライアントのみ。
+- **v11 フォローアップ②（#155）**: 版数フロア（`DataApi.SaveData` が保存済み doc より低い版数の保存を
+  拒否）と、未知フィールド欠落対策の運用変更。
+  - **比較対象はクライアントが理解できる版数**：フロアの比較対象は保存済み doc が持ち回る `SchemaVersion`
+    ではなく、`DataEnvelope.ClientSchemaVersion`（＝送信元クライアントの `SchemaMigration.CurrentVersion`）
+    にする。`SchemaMigration.Apply` は未来版数のデータに対して早期 return し（#154）`state.SchemaVersion`
+    を巻き戻さないため、保存済み doc の版数で比較すると「新しいデータを開いただけの旧クライアント」が
+    素通りしてしまう（設計時の詳細検討は issue #155 コメント参照）。
+  - **ロールアウトは2段階**：`ClientSchemaVersion` は `int?`（nullable）。第1段（本リリース）では欠落
+    （旧クライアント）を許可し保存を続ける（`DataApi.ViolatesSchemaFloor` はログのみで拒否しない）。
+    デプロイ直後は開いたままのタブ・未更新PWAが必ず窓を作るため、非 nullable にすると一斉に保存不能へ
+    陥る（int の既定値 `0` が常にフロアを下回るため）。第2段（`<ForceUpdate>` で旧クライアントを一掃した
+    後のリリース）で欠落を拒否へ切り替える設計とし、その実施が下記（#174）。
+    - **第2段切り替え完了（#174）**：保存済み doc が存在する場合、`ClientSchemaVersion` 欠落を
+      `ViolatesSchemaFloor` が拒否するよう変更した（新規ユーザー＝保存済み doc 無しは従来どおり
+      フロア対象外）。これにより v13 以降のフィールド追加リリースでフロアが実効化し、未知フィールド
+      欠落対策（受入条件③の代替）が機能する。切り替えと同時に出荷するリリースは `<ForceUpdate>` を
+      `true` にする必要がある（#142・切り替え前に旧クライアントを一掃しないと既存ユーザー全員が
+      保存不能になるため）。
+  - **RU コスト**：保存前に設定 doc の点読み取りが1回増える（≈1RU）。`SaveData` は従来 etag 条件付き
+    更新のみで読み取りをしていなかったため純増だが、月次に比べて低頻度（設定変更時のみ）かつ点読みで
+    軽量なため許容する。
+  - **未知フィールド欠落（受入条件③）は JSON マージを実装せず、版数フロアと運用変更で防ぐ**：現状は
+    加算的追加でも版上げを必須とする規則が無い（v2/v5〜v10 の移行不要な加算的変更がその例。版数自体は
+    上がってきたが「毎回上げる」不変条件ではない）ため、同一 `SchemaVersion` 内でフィールド集合が
+    食い違いうる（＝版数フロアだけでは欠落を防げない）。そこで **v13 以降、`SchemaVersion` を
+    「フィールド集合の版」と定義し直し、加算的追加でも必ず上げる**運用に変更する（本 ADR で決定）。
+    これにより版数フロアが効き、旧クライアントは保存自体を拒否されるため、フィールド単位の
+    JSON レベルマージ（配列要素のマージまで要り複雑度が高くバグを埋め込みやすい）を実装せずに済む。
+    代償は「フィールド追加のたびに全クライアントの更新が保存の前提になる」ことだが、招待ベータでは
+    むしろ望ましい挙動であり `<ForceUpdate>`（#142）の導線も既にある。
+  - **「必ず版上げ」の強制はコメント/ADR ではなくテストで行う**：この不変条件は人手の記憶に依存すると
+    静かに破られる（フィールドを追加しても版上げを忘れればコンパイル・既存テストは通ってしまい、
+    #155 が防いだはずの欠落が再発する）。`MoneyBoardShared.Tests.PersistedSchemaGuardTests` が
+    `SettingsPart`/`MonthPart`（および参照先の型）の公開プロパティ集合を `SchemaSignature` で
+    `SchemaMigration.CurrentVersion` ごとに凍結し、無断のフィールド追加を CI で検知する
+    （フィールドを足したら版上げ＋新バージョンのシグネチャ追記が必須になり、既存バージョンの
+    凍結値は出荷済みの記録として変更しない）。
+  - **月次ドキュメントは対象外**：本 issue は設定ドキュメント優先で切った。月次（`MonthDoc`）への
+    版数フロア適用は将来必要になれば別途検討する。
+  - **見送った代替案（RDB 新設）**：Cosmos と RDB の使い分けも検討したが、欠落の根本原因は
+    `DataApi.SaveData` のデシリアライズ時点（型無しフィールドが `default` になる）であり保存先の技術
+    ではないため見送り。ストアを分割すると `TransactionalBatch` による原子性（設定＋月次の同時保存）が
+    失われ、不整合の新規発生源になる点も理由（詳細は issue #155 コメント参照）。
 - **v12**（#148）: 電子マネー口座。財布専用だった起点月 `Account.WalletStartYm` を `Account.StartYm`
   へ一般化し、`LedgerEngine.ShouldCreateLedgerFor` を全種別対応にする（電子マネーも作成月より前へ
   台帳を遡って作らない）。既存の `WalletStartYm` を `StartYm` へコピーする（`SchemaMigration.MigrateStartYm`。
