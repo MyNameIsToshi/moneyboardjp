@@ -44,6 +44,8 @@ MoneyBoardShared/   共通モデルライブラリ (.NET 8)
 | Cosmos DB | moneyboard-cosmos | rg-moneyboard |
 | Application Insights (prod) | moneyboard-insights | rg-moneyboard |
 | Application Insights (dev) | moneyboard-insights-dev | rg-moneyboard |
+| App Service プラン（Linux F1・West US 2） | moneyboard-proxy-plan | rg-moneyboard |
+| App Service（Anthropic 中継・#179） | moneyboard-anthropic-proxy | rg-moneyboard |
 
 ### Cosmos DB データベース
 - `moneyboard-dev` … ローカル開発用
@@ -251,6 +253,8 @@ C:\Development\moneyboard\launch.bat をダブルクリック
 - `OwnerEmail` = （オーナーの Google アカウント・**実値は SWA アプリ設定で管理**。承認なしで使えるオーナー）
 - `OwnerUserId` = （オーナーの Firebase uid・**実値は SWA アプリ設定で管理**。`/api/portfolio-snapshot-current` がオーナーのポートフォリオを特定するために使用 #48）
 - `InternalApi__SharedSecret` = （内部 API 用共有シークレット・`/api/market-summary` / `/api/portfolio-snapshot-current` / `/api/record-snapshots` 共用。**実値は SWA アプリ設定 ＋ GitHub Secrets（`INTERNAL_API_SHARED_SECRET`）で管理** #48/#54/#37）
+- `Anthropic__ApiKey` = （Anthropic API キー・**実値は SWA アプリ設定で管理**。未設定だと AI 系エンドポイントは 503）
+- `Anthropic__BaseUrl` = （Anthropic 呼び出しの中継先＝App Service `moneyboard-anthropic-proxy`（`infra/anthropic-proxy`）の URL `https://moneyboard-anthropic-proxy.azurewebsites.net/<PROXY_TOKEN>`。**トークンを含むためシークレット扱い・実値は SWA アプリ設定で管理**。ローカルは未設定＝api.anthropic.com 直。経緯は Phase 4 節「ADR: Anthropic 呼び出しの中継」#179）
 - ⚠️ `AuthBypass` は**本番では設定しない**（＝JWT検証必須）。ローカルのみ `true`。未設定でデプロイすると projectId 不一致で全員ログイン不可になるので注意
 - `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` … 旧SWA-Google認証用で**現在は未使用**（残置可）
 
@@ -338,6 +342,8 @@ C:\Development\moneyboard\
     Portfolio.cs / PortfolioMath.cs  証券ポートフォリオのモデルと集計計算（Phase 3）。PortfolioMath に CostBasisJpyAsOf（指定日元本・円換算）/ YahooSymbol（日本株 .T 付与）を v1.3.3 で抽出。v2.1.0（issue #57）で PnlPct・DayChangePct・GroupValuationJpy を追加（テスト 118件）。issue #36 で BuildSnapshot（スナップショット構築）を追加（テスト 125件）
     BonusSchedule.cs          ボーナス月（賞与を受け取る月の集合）の判定・正規化（Normalize/IsBonusMonth/ShouldShowBonusInput）。月次管理タブのボーナス入力欄の出し分けに使用（#134）
     ObjectSync.cs             名前が一致する public プロパティを機械的にコピー（AppState⇄SettingsPart⇄SettingsDoc・MonthData⇄MonthPart⇄MonthDoc/MonthReadDoc の同期漏れ防止・#136/#137）
+  infra\
+    anthropic-proxy\          Anthropic 中継（#179・Azure App Service West US 2・Node・パス先頭トークン照合）。server.js（起動）・src/proxy.js（判定・変換の純粋ロジック）・src/server.js（HTTP 配線）・test/（node:test）・README.md（構成・デプロイ手順）
   MoneyBoardShared.Tests\     ※ xUnit(net8.0)。LedgerMath / LedgerEngine / PortfolioMath / StatsMath / FixedCostPeriod / CardCsvParser / Ym / SchemaMigration / FixedCost / FixedIncome / AnnouncementMath / BonusSchedule / ObjectSync のユニットテスト（計237・`dotnet test`／カバレッジは `--collect:"XPlat Code Coverage"`）
 ```
 
@@ -354,7 +360,7 @@ C:\Development\moneyboard\
   - `MoneyBoardShared.Tests`：`LedgerMath` / `LedgerEngine`（残高連鎖・ExpandCards・重複除外・支出/収入固定費）/ `PortfolioMath`（集計・Valuation・CostBasisJpyAsOf・YahooSymbol・PnlPct・DayChangePct・GroupValuationJpy・BuildSnapshot）/ `StatsMath`（期間選択）/ `FixedCostPeriod`（年月の解析・整形。IsExpired/Summaryは FixedCost/FixedIncome 両対応） / `CardCsvParser` / `Ym` / `SchemaMigration`（v4＝CategoryRules正規化統合含む） / `FixedCost` / `FixedIncome`（収入固定費・#95） / `AnnouncementMath`（未読判定・#38） / `BonusSchedule`（ボーナス月判定・#134） / `ObjectSync`（プロパティコピー・#136）（計**237**・v1.3.3 で 63→102・v2.1.0 で 102→118・issue #36 で 118→125・#27 で 125→130・#38 で 168→178・（間の #100 等の増分を経て）183・#95 で 183→206・#134 で 206→235・#136 で 235→237）。
   - `MoneyBoardApi.Tests`：API の**純粋ロジックのみ**（計41・#54 で 20→26・#27 で 26→35・#95 で 35→36・#136 で 36→38・#137 で 38→41）。`DataApi.IsStructurallyValid`（保存前データ健全性ガード）／価格パーサ `ParseYahooQuote`・`ParseFundCsv`（取得=HTTPと分離した解析部）／`ParseCardImageResponse`（スクショAI応答JSON→CardDetail[]・日付正規化/金額/不正行スキップ）／`ParseCategoryClassifyResponse`（利用先一括分類AI応答JSON→Dictionary<store,categoryId>・null/存在しないID/でっち上げ店名除外・要求店名へ NormalizeStore で突き合わせ表記ゆれ吸収）／`IsAuthorizedSharedSecret`（共有シークレット照合・定数時間比較）／`SettingsSyncTests`（AppState⇄SettingsPart⇄SettingsDoc のプロパティ名一致・設定フィールド同期漏れガード）／`MonthSyncTests`（MonthData⇄MonthPart⇄MonthDoc/MonthReadDoc のプロパティ名一致・月次フィールド同期漏れガード・#137）。テストのため対象は `internal static`＋`InternalsVisibleTo("MoneyBoardApi.Tests")`。
 - **カバレッジ**：`--collect:"XPlat Code Coverage"`（coverlet）。ロジック層は行/分岐とも高水準（LedgerMath/SchemaMigration=100% など）。DTO/モデルやCRUD/HTTP部は対象外のため class 全体の数値は薄く出る点に注意（=想定どおり）。**カバレッジ100%でもバグ不在の証明ではない**点は前提として共有。
-- **CI**：`.github/workflows/dotnet-test.yml` が dev push / main への PR で**両テストプロジェクト**を `dotnet test`（カバレッジ収集）。main への PR で「必須チェック」に設定すればマージゲートになる（要：Settings→Branches の保護ルール）。
+- **CI**：`.github/workflows/dotnet-test.yml` が dev push / main への PR で**3 つのテストプロジェクト**（Shared / Api / フロント）を `dotnet test`（カバレッジ収集は Shared / Api のみ）。同ジョブで `infra/anthropic-proxy` の中継プロキシのテスト（`node --test`・トークン照合/パス変換/転送ヘッダ・#179）も実行し、件数を TAP から読んでテスト結果表に出す（カバレッジ集計には含めない）。main への PR で「必須チェック」に設定すればマージゲートになる（要：Settings→Branches の保護ルール）。
 
 ---
 
@@ -872,6 +878,19 @@ Transfer
 - **クリーンアップ・増加抑止**：前方一致ルールを追加すると、その prefix に包含され**同一カテゴリ**を指す既存の完全一致ルールを件数提示のうえ削除（`LedgerEngine.ExactRulesCoveredByPrefix`。別カテゴリを指すものは個別上書きとして残す）。また `ApplyBulk`（完全一致ルールの保存）時、選んだカテゴリが前方一致ルールで既に解決される場合は完全一致ルールとして重複保存しない（`LedgerEngine.ResolveCategoryByPrefix` で判定）。実データで試算すると現行約139ルール→約95件相当に整理される見込み（ETC 20→1・セブン系 13→1等）。
 - **スキーマ**：SchemaVersion v4→v5（加算のみ・移行処理なし）。
 - **テスト**：`LedgerEngineTests`（完全一致優先/前方一致フォールバック/大小無視/最長プレフィックス優先/該当なし→null/クリーンアップ対象判定の6件）・`SchemaMigrationTests`（v4→v5 が加算のみで既存ルールを保持することの1件）。
+
+### ADR: Anthropic 呼び出しの中継（Cloudflare の外＝米国リージョンの App Service から呼ぶ・#179）
+- **経緯**：
+  - **2026-06（e3e0902）**：本番 SWA（East Asia＝香港・Free）の egress が Anthropic に 403（`forbidden` / `Request not allowed`）で拒否されたため、`Anthropic__BaseUrl` で Cloudflare AI Gateway を経由させて回避した（コードは `DataApi.Anthropic.cs` の `CreateAnthropic` が `Anthropic__BaseUrl` を読むだけ）。
+  - **2026-11-28**：本番の AI 呼び出し（AI分類・AI読取）が AI Gateway 経由でも同じ 403 になった。10-25 までは 200、コード・SDK・デプロイ・SWA 設定は無変更。同じ Gateway・同じアカウントで日本発（Cloudflare FUK 拠点）は 200 のため、本番（香港発）が Cloudflare の香港拠点（HKG）経由で Anthropic の地域ブロックに当たっていると判断した（HKG から Anthropic を呼ぶと同じ 403 になる第三者報告が 2026-09〜10 頃から多数。本番が実際に HKG だったかは Azure 側に拠点情報が残らず未確認）。
+- **Cloudflare Worker（実行位置を米国東部に固定）は効かなかった**：当初は Worker を `[placement] region = "aws:us-east-1"` で米国に固定して中継する案で実装・本番投入したが、本番は同じ 403 のままだった。Worker 内から `https://www.cloudflare.com/cdn-cgi/trace` を取ると `colo=IAD`（実行は米国）なのに `loc` は**元の送信元の国**になっており、Cloudflare は網内の転送先（Cloudflare 配下の api.anthropic.com も含む）へ元の送信元の地域を引き継ぐことが分かった。AI Gateway でも同様と考えられ、**Cloudflare の網内を通す中継では地域ブロックを回避できない**。
+- **決定**：**Cloudflare の外の米国リージョン**（Azure App Service `moneyboard-anthropic-proxy`・West US 2・Linux F1 無料プラン・Node 24）に小さな中継（`infra/anthropic-proxy`）を置き、`https://api.anthropic.com` へ直接中継する。中継経由で取った trace は `loc=US` になることを確認済み。`Anthropic__BaseUrl` を中継の URL に差し替えるだけで、アプリのコードは変更しない。
+  - **踏み台化の防止**：URL パス先頭のトークン（App Service のアプリ設定 `PROXY_TOKEN`）が一致したリクエストだけを中継し、それ以外は 404（上流へ転送しない）。SDK に任意ヘッダを足さずに `BaseUrl` だけで渡せるため、トークンはヘッダでなくパスに置いた。そのため `Anthropic__BaseUrl` はシークレット扱い。照合は定数時間比較（`IsAuthorizedSharedSecret` と同じ方針）。
+  - **転送するヘッダは許可リスト**（`x-api-key`・`anthropic-*`・`content-type`・`accept`・`user-agent`・`x-stainless-*`・`idempotency-key`）。App Service のフロントが付ける `x-forwarded-for`・`x-client-ip`・`x-arr-*` 等（呼び出し元＝香港の IP を含む）は渡さない。本文はストリームのまま転送し、上流のステータス・本文をそのまま返す。
+  - **F1（無料）を選んだ理由**：追加費用 0。1 日 60 CPU 分の上限とアイドル後のコールドスタート（初回数十秒）はあるが、家計簿の AI 機能の呼び出し頻度では問題にならない。East US は F1 のクォータが 0 だったため West US 2。
+- **見送った代替**：SWA のリージョン移転（作り直しでホスト名が変わり、Firebase 承認済みドメイン・OAuth・デプロイ設定の移行が重い）／SWA Standard 化＋米国リージョンの独自 Functions 連携（月額費用が発生）／Azure Functions（Flex Consumption）での中継（必須のストレージアカウントに少額の費用がかかり、構成も App Service より重い）。
+- **運用**：構成・デプロイ・疎通確認・トークン差し替えの手順は `infra/anthropic-proxy/README.md`。中継のテストは CI（`dotnet-test.yml`）で `node --test` 実行。
+  - **落とし穴**：デプロイ用 zip は `/` 区切りで作る（Windows PowerShell 5.1 の `Compress-Archive` は `\` 区切りになり、Linux の App Service への `az webapp deploy` が 400 で失敗する）。`PROXY_TOKEN` と `Anthropic__BaseUrl` のトークン部分は同時に差し替える（片方だけの間は AI 呼び出しが 404）。
 
 ### 今後（この土台を再利用）
 - **月次コメント生成 / 自然言語入力解析 / FABチャット** も同じプロキシ土台（サーバー側キー・取得と解析の分離）の上に追加する。
