@@ -17,7 +17,7 @@
     <div class="top">
         <div></div>
         <div class="topright">
-            <button class="btn bulk-btn" @onclick="OpenBulk"><span class="msym">sell</span>一括カテゴリ</button>
+            <button class="btn bulk-btn" @onclick="() => OpenBulk(null)"><span class="msym">sell</span>一括カテゴリ</button>
             <div class="monthnav">
                 <button @onclick="Prev"><span class="msym">chevron_left</span></button>
                 <div class="m">@monthLabel</div>
@@ -318,12 +318,12 @@
     <div class="dialog-overlay">
         <div class="dialog-box bulk-box" @onclick:stopPropagation="true">
             <div class="bulk-head-row">
-                <h4>一括カテゴリ設定<span class="bulk-head-month">（@monthLabel）</span></h4>
+                <h4>一括カテゴリ設定<span class="bulk-head-month">（@monthLabel@(BulkCardName != null ? $"・{BulkCardName}" : "")）</span></h4>
                 <button class="bulk-close" title="閉じる" @onclick="RequestCloseBulk"><span class="msym">close</span></button>
             </div>
             @if (BulkGroups.Count == 0)
             {
-                <div class="none">この月の明細がありません。</div>
+                <div class="none">@(_bulkCardId != null ? "このカードの当月の明細がありません。" : "この月の明細がありません。")</div>
             }
             else
             {
@@ -343,7 +343,7 @@
                     RenderFragment batchTitle = @<div class="bulk-batch-title">
                         <span class="msym">done_all</span>
                         <span class="bulk-batch-title-text">選択した利用先にまとめて設定</span>
-                        <span class="bulk-batch-pill">当月のみ</span>
+                        <span class="bulk-batch-pill">@(_bulkCardId != null ? "このカードの当月のみ" : "当月のみ")</span>
                     </div>;
                     RenderFragment aiBtn = @<button class="bulk-ai-btn" disabled="@_classifyBusy" @onclick="ClassifyWithAi">
                         <span class="msym">auto_awesome</span>@(_classifyBusy ? "AIで分類中…" : "AIで分類")
@@ -457,7 +457,7 @@
                     @if (!IsMobile)
                     {
                         <div class="dialog-message">
-                            選んだ利用先のカテゴリを当月の明細にまとめて適用し、以降の取込でも自動分類します。「変更しない」はそのまま。
+                            選んだ利用先のカテゴリを@(BulkScopeLabel)にまとめて適用し、以降の取込でも自動分類します。「変更しない」はそのまま。
                         </div>
                     }
                 }
