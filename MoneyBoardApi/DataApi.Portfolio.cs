@@ -94,10 +94,19 @@ public partial class DataApi
     {
         try
         {
+            // 認証を本文の読み取り・検証より先に行う（SaveData と同じ順序・#160）。
+            var container = GetContainer();
+            var (userId, _, authError) = await AuthorizeAsync(container, req);
+            if (authError is not null) return authError;
+            var pk = new PartitionKey(userId!);
+
             var (body, bodyError) = await ReadCappedBodyAsync(req);
             if (bodyError is not null) return bodyError;
 
-            var env = JsonSerializer.Deserialize<PortfolioEnvelope>(body!, JsonOptions);
+            // 不正な JSON は 400。外側の catch に任せると 500 になる。
+            PortfolioEnvelope? env;
+            try { env = JsonSerializer.Deserialize<PortfolioEnvelope>(body!, JsonOptions); }
+            catch (JsonException) { return new BadRequestResult(); }
             if (env == null) return new BadRequestResult();
             var d = env.Data;
             if (d.Holdings.Count > MaxHoldings
@@ -107,11 +116,6 @@ public partial class DataApi
                 logger.LogWarning("SavePortfolio rejected: oversize collections");
                 return new BadRequestResult();
             }
-
-            var container = GetContainer();
-            var (userId, _, authError) = await AuthorizeAsync(container, req);
-            if (authError is not null) return authError;
-            var pk = new PartitionKey(userId!);
 
             var doc = ToDoc(d, userId!);
             var opt = new ItemRequestOptions { EnableContentResponseOnWrite = false };

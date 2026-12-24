@@ -934,6 +934,7 @@
   background: #efece6;
   padding: 2px 9px;
   border-radius: 20px;
+  white-space: nowrap;
 }
 
 /* AIで分類ボタン：navy淡地で「恒久ルールと同じ質感の操作」であることを示す */

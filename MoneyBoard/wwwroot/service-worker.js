@@ -1,3 +1,13 @@
-// 開発時は常にネットワークから取得し、オフライン対応を無効化する
-// （キャッシュがあると変更を反映した直後の初回ロードで古い内容が出てしまうため）
-self.addEventListener('fetch', () => { });
+// 旧 service worker の撤去専用（#173）。アプリは登録しないが、旧版が残る端末の更新チェックは
+// この URL を取りに来るため、ファイルは残す。開いている画面は再読込しない。
+self.addEventListener('install', () => self.skipWaiting());
+
+self.addEventListener('activate', event => event.waitUntil(onActivate()));
+
+async function onActivate() {
+    const cacheKeys = await caches.keys();
+    await Promise.all(cacheKeys
+        .filter(key => key.startsWith('offline-cache-'))
+        .map(key => caches.delete(key)));
+    await self.registration.unregister();
+}

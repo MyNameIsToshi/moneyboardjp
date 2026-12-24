@@ -22,7 +22,9 @@ public partial class DataApi(ILogger<DataApi> logger, CosmosClient cosmos, Fireb
     private const int MaxFixedIncomes = 500;
     private const int MaxCategories = 100;
     private const int MaxCards = 100;
-    private const int MaxMonthsPerSave = 600;
+    // SaveData は settings＋全月を 1 つの TransactionalBatch（Cosmos の上限 100 操作）で原子的に書くため、
+    // settings 分の 1 を引いた 99 が実際に保証できる上限（#160）。超える保存はバッチ分割せず 400 で拒否する。
+    internal const int MaxMonthsPerSave = 99;
     private const int MaxDebitsPerLedger = 1000;
     private const int MaxCardDetailsPerMonth = 5000;
 
@@ -90,21 +92,25 @@ public partial class DataApi(ILogger<DataApi> logger, CosmosClient cosmos, Fireb
     {
         try
         {
+            // 認証を本文の読み取り・検証より先に行う（未認証リクエストに本文処理の CPU を使わない・#160）。
+            var container = GetContainer();
+            var (userId, _, authError) = await AuthorizeAsync(container, req);
+            if (authError is not null) return authError;
+            var pk = new PartitionKey(userId!);
+
             var (body, bodyError) = await ReadCappedBodyAsync(req);
             if (bodyError is not null) return bodyError;
 
-            var env = JsonSerializer.Deserialize<DataEnvelope>(body!, JsonOptions);
+            // 不正な JSON は 400（openapi の定義どおり）。外側の catch に任せると 500 になる。
+            DataEnvelope? env;
+            try { env = JsonSerializer.Deserialize<DataEnvelope>(body!, JsonOptions); }
+            catch (JsonException) { return new BadRequestResult(); }
             if (env == null) return new BadRequestResult();
             if (!IsStructurallyValid(env, out var reason))
             {
                 logger.LogWarning("SaveData rejected: {Reason}", reason);
                 return new BadRequestResult();
             }
-
-            var container = GetContainer();
-            var (userId, _, authError) = await AuthorizeAsync(container, req);
-            if (authError is not null) return authError;
-            var pk = new PartitionKey(userId!);
 
             if (env.Settings != null)
             {

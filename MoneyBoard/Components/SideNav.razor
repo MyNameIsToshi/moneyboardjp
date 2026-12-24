@@ -68,9 +68,12 @@
     {
         Nav.LocationChanged += OnLocationChanged;
         AnnounceSvc.Changed += OnAnnounceChanged;
+        AppUpdateSvc.Changed += OnAppUpdateChanged;
     }
 
     private void OnAnnounceChanged() => InvokeAsync(StateHasChanged);
+
+    private void OnAppUpdateChanged() => InvokeAsync(StateHasChanged);
 
     private async Task ReloadAsync() => await JS.InvokeVoidAsync("moneyboardPwa.checkForUpdateAndReload");
 
@@ -113,5 +116,6 @@
     {
         Nav.LocationChanged -= OnLocationChanged;
         AnnounceSvc.Changed -= OnAnnounceChanged;
+        AppUpdateSvc.Changed -= OnAppUpdateChanged;
     }
 }

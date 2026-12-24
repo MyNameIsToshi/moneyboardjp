@@ -2,9 +2,7 @@ namespace MoneyBoardShared;
 
 /// <summary>
 /// アプリのバージョン表示・更新検知（#86）に関する純粋ロジック。
-/// SWのライフサイクルイベント（installed/waiting/controllerchange）はiOSのスタンドアロンPWAで
-/// 実質発火しないことが多いため、それらに依存せず「起動時にlocalStorageへ保存した前回バージョンと
-/// 現在のAppVersionを比較する」方式（事後報告）を採用した。
+/// 「起動時にlocalStorageへ保存した前回バージョンと現在のAppVersionを比較する」方式（事後報告）を採用した。
 /// </summary>
 public static class AppVersionMath
 {
@@ -21,16 +19,4 @@ public static class AppVersionMath
     /// </summary>
     public static bool ShouldNotifyUpdate(string? lastSeenVersion, string currentVersion) =>
         !string.IsNullOrEmpty(lastSeenVersion) && lastSeenVersion != currentVersion;
-
-    /// <summary>
-    /// pwa.js の「更新する」クリック時刻（setAt）が、事後通知を抑止してよい時間枠（window）内か。
-    /// クリック直後の自タブreloadでの二重通知だけを抑止する目的のため、reloadが完了しなかった
-    /// （タブを閉じた・iOSでcontrollerchangeが発火しない等）場合にフラグが残り続けて無関係な
-    /// 将来の更新まで誤って抑止してしまわないよう、時間枠を超えたら false（抑止しない）とする。
-    /// </summary>
-    public static bool IsWithinManualReloadWindow(DateTimeOffset setAt, DateTimeOffset now, TimeSpan window)
-    {
-        var elapsed = now - setAt;
-        return elapsed >= TimeSpan.Zero && elapsed < window;
-    }
 }

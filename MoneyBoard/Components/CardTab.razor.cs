@@ -224,7 +224,7 @@ public partial class CardTab
                 ? $"「{name}」に {spec.Label} の明細 {kept.Count} 件を取り込みました（{label}・全置換／過去月と重複の {excluded} 件を除外）"
                 : $"「{name}」に {spec.Label} の明細 {kept.Count} 件を取り込みました（{label}・全置換）";
 
-            await OpenBulkWithAutoClassifyIfNeeded();
+            await OpenBulkWithAutoClassifyIfNeeded(cardId);
         }
         catch (Exception ex)
         {
@@ -375,7 +375,7 @@ public partial class CardTab
         if (!IsMobile) await JS.InvokeVoidAsync("cardImage.detachPaste");
         StateHasChanged();
 
-        await OpenBulkWithAutoClassifyIfNeeded();
+        await OpenBulkWithAutoClassifyIfNeeded(cardId);
     }
 
     public void Dispose()
@@ -398,15 +398,24 @@ public partial class CardTab
     private List<StoreGroup> BulkGroups = new();
     private Dictionary<string, string> BulkSelection = new();
 
+    // 対象カード（null=当月の全カード）。取込後の自動オープンは取り込んだカードの明細に絞る（#181）。
+    // ダイアログ内で明細を参照・書き換える箇所はすべて BulkScopeDetails を通し、件数・適用範囲を揃える。
+    private string? _bulkCardId;
+    private IEnumerable<CardDetail> BulkScopeDetails =>
+        _bulkCardId == null ? Mo.CardDetails : Mo.CardDetails.Where(d => d.CardId == _bulkCardId);
+    private string? BulkCardName => _bulkCardId == null ? null : Svc.CardById(_bulkCardId)?.Name;
+    // 注意書き・前方一致の完了メッセージで使う対象明細の呼び方
+    private string BulkScopeLabel => _bulkCardId != null ? "このカードの当月の明細" : "当月の明細";
+
     // タブ型レイアウト（#71）：「利用先で設定」／「前方一致ルール」。既定は利用先タブ。
     private string _bulkActiveTab = "store";
 
     // 前方一致ルールタブの戻り導線用：未分類の明細が1件でも残っている利用先数。
-    // BulkSelection（ダイアログの未適用選択）ではなく実データ（Mo.CardDetails）基準で数える。
+    // BulkSelection（ダイアログの未適用選択）ではなく実データ（BulkScopeDetails）基準で数える。
     // BulkSelection だけを見ると、一部だけ分類済み・一部未分類な「混在」利用先（KeepSentinel）が
     // 抜け落ち、未分類が残っているのに戻り導線が消えてしまう。
     private int UnclassifiedStoreCount =>
-        BulkGroups.Count(g => Mo.CardDetails.Any(d => d.Name == g.Store && string.IsNullOrEmpty(d.CategoryId)));
+        BulkGroups.Count(g => BulkScopeDetails.Any(d => d.Name == g.Store && string.IsNullOrEmpty(d.CategoryId)));
 
     // 複数の利用先を選んでまとめて同じカテゴリを設定する（チェック＋一括設定）
     private const string AllFilter = "__all__";
@@ -459,9 +468,10 @@ public partial class CardTab
     private void DiscardBulk() { _bulkConfirmCancel = false; ShowBulk = false; }
     private void KeepEditingBulk() => _bulkConfirmCancel = false;
 
-    private void OpenBulk()
+    private void OpenBulk(string? cardId)
     {
-        BulkGroups = Mo.CardDetails
+        _bulkCardId = cardId;
+        BulkGroups = BulkScopeDetails
             .GroupBy(d => d.Name)
             .Select(g => new StoreGroup(g.Key, g.Count(), g.Sum(d => d.Amount)))
             .ToList();
@@ -478,14 +488,17 @@ public partial class CardTab
         _prefixRenameError = null;
         BulkSelection = new();
         foreach (var g in BulkGroups)
-        {
-            // 当該店名の明細カテゴリが揃っていれば初期選択、混在なら「変更しない」
-            var cats = Mo.CardDetails.Where(d => d.Name == g.Store)
-                .Select(d => d.CategoryId ?? "").Distinct().ToList();
-            BulkSelection[g.Store] = cats.Count == 1 ? cats[0] : KeepSentinel;
-        }
+            BulkSelection[g.Store] = SelectionFromDetails(g.Store);
         SortBulk();   // BulkSelection 構築後に現在の並び順（既定は金額降順）を適用
         ShowBulk = true;
+    }
+
+    // 当該店名の明細カテゴリが揃っていればそのカテゴリ、混在なら「変更しない」
+    private string SelectionFromDetails(string store)
+    {
+        var cats = BulkScopeDetails.Where(d => d.Name == store)
+            .Select(d => d.CategoryId ?? "").Distinct().ToList();
+        return cats.Count == 1 ? cats[0] : KeepSentinel;
     }
 
     // ── 一括ダイアログの並び替え（利用先/件数/金額）。既定は金額の降順 ──
@@ -514,12 +527,12 @@ public partial class CardTab
     private MarkupString BulkHead(string key, string label) =>
         new(label + (_bulkSort == key ? (_bulkAsc ? " ▲" : " ▼") : ""));
 
-    // 取込（CSV・AIスクショ読取）後、未分類の明細が残っていれば一括カテゴリ画面を自動オープンし、
-    // そのままAI分類まで自動実行する（適用はユーザーが確認して押す＝レビュー必須は維持。#27）。
-    private async Task OpenBulkWithAutoClassifyIfNeeded()
+    // 取込（CSV・AIスクショ読取）後、取り込んだカードに未分類の明細が残っていれば、そのカードに絞って
+    // 一括カテゴリ画面を自動オープンし、そのままAI分類まで自動実行する（適用はユーザーが確認して押す＝レビュー必須は維持。#27・#181）。
+    private async Task OpenBulkWithAutoClassifyIfNeeded(string cardId)
     {
-        if (!Mo.CardDetails.Any(d => string.IsNullOrEmpty(d.CategoryId))) return;
-        OpenBulk();
+        if (!Mo.CardDetails.Any(d => d.CardId == cardId && string.IsNullOrEmpty(d.CategoryId))) return;
+        OpenBulk(cardId);
         await ClassifyWithAi();
     }
 
@@ -566,8 +579,14 @@ public partial class CardTab
         {
             var sel = BulkSelection.GetValueOrDefault(g.Store, KeepSentinel);
             if (sel == KeepSentinel) continue;   // 変更しない
+            // 対象範囲の明細がすべて選択値どおりなら変更なし。開いた時点の選択でなく現在の明細と比べるのは、
+            // ダイアログ内の前方一致ルール操作で明細が書き換わるため。変更なしで飛ばすのは次の2つ：
+            // ・未分類：触っていない利用先の、記憶済みの CategoryRules を消さないため（#182）
+            // ・カード絞り込み時：このカードの明細だけで作った選択で、全体共通の CategoryRules を上書きしないため（#181）
+            var unchanged = SelectionFromDetails(g.Store) == sel;
+            if (unchanged && (_bulkCardId != null || sel == "")) continue;
 
-            foreach (var d in Mo.CardDetails.Where(d => d.Name == g.Store))
+            foreach (var d in BulkScopeDetails.Where(d => d.Name == g.Store))
                 d.CategoryId = string.IsNullOrEmpty(sel) ? null : sel;
 
             // 店名→カテゴリのルールを記憶（未分類選択時は削除）。
@@ -638,12 +657,12 @@ public partial class CardTab
     }
 
     // AddPrefixRule / RenamePrefixRule 共通の完了メッセージ生成（「ルールを追加」/「文字列を変更」部分だけ差し替え）。
-    private static string PrefixResultMessage(string action, int covered, int classified) => (covered, classified) switch
+    private string PrefixResultMessage(string action, int covered, int classified) => (covered, classified) switch
     {
         (0, 0) => $"前方一致{action}しました",
-        (0, > 0) => $"前方一致{action}しました（当月の明細 {classified} 件を分類しました）",
+        (0, > 0) => $"前方一致{action}しました（{BulkScopeLabel} {classified} 件を分類しました）",
         (> 0, 0) => $"前方一致{action}しました（重複する完全一致ルール {covered} 件を整理しました）",
-        _ => $"前方一致{action}しました（重複する完全一致ルール {covered} 件を整理・当月の明細 {classified} 件を分類しました）",
+        _ => $"前方一致{action}しました（重複する完全一致ルール {covered} 件を整理・{BulkScopeLabel} {classified} 件を分類しました）",
     };
 
     // key（前方一致文字列・正規化済み）を categoryId で登録し、以下を行う共通処理（追加・改名で共有）：
@@ -663,7 +682,7 @@ public partial class CardTab
             var resolvedCat = LedgerEngine.ResolveCategory(Svc.State.CategoryRules, Svc.State.CategoryPrefixRules, g.Store);
             if (resolvedCat == null) continue;
 
-            foreach (var d in Mo.CardDetails.Where(d => d.Name == g.Store && string.IsNullOrEmpty(d.CategoryId)))
+            foreach (var d in BulkScopeDetails.Where(d => d.Name == g.Store && string.IsNullOrEmpty(d.CategoryId)))
                 d.CategoryId = resolvedCat;
             BulkSelection[g.Store] = resolvedCat;
             classified += g.Count;
@@ -726,7 +745,7 @@ public partial class CardTab
             if (!norm.StartsWith(oldKey, StringComparison.OrdinalIgnoreCase) || stillCovered) continue;
 
             var resolved = LedgerEngine.ResolveCategory(Svc.State.CategoryRules, Svc.State.CategoryPrefixRules, g.Store);
-            foreach (var d in Mo.CardDetails.Where(d => d.Name == g.Store))
+            foreach (var d in BulkScopeDetails.Where(d => d.Name == g.Store))
                 d.CategoryId = resolved;
             BulkSelection[g.Store] = resolved ?? "";
         }
