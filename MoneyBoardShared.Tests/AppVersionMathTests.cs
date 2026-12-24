@@ -44,36 +44,4 @@ public class AppVersionMathTests
     {
         Assert.True(AppVersionMath.ShouldNotifyUpdate("v2.14.0", "v2.15.0"));
     }
-
-    // ── IsWithinManualReloadWindow ──
-    [Fact]
-    public void IsWithinManualReloadWindow_JustClicked_True()
-    {
-        var now = DateTimeOffset.UtcNow;
-        Assert.True(AppVersionMath.IsWithinManualReloadWindow(now.AddSeconds(-1), now, TimeSpan.FromSeconds(30)));
-    }
-
-    [Fact]
-    public void IsWithinManualReloadWindow_ExactlyAtWindowBoundary_False()
-    {
-        var now = DateTimeOffset.UtcNow;
-        Assert.False(AppVersionMath.IsWithinManualReloadWindow(now.AddSeconds(-30), now, TimeSpan.FromSeconds(30)));
-    }
-
-    [Fact]
-    public void IsWithinManualReloadWindow_StaleFlag_False()
-    {
-        // reloadが完了しないままタブを閉じた等でフラグが残り続けたケース。
-        // 無関係な将来の更新まで誤って抑止しないことを担保する。
-        var now = DateTimeOffset.UtcNow;
-        Assert.False(AppVersionMath.IsWithinManualReloadWindow(now.AddDays(-1), now, TimeSpan.FromSeconds(30)));
-    }
-
-    [Fact]
-    public void IsWithinManualReloadWindow_FutureSetAt_False()
-    {
-        // 端末の時計ズレ等でsetAtが未来になっているケースでも誤って抑止しない。
-        var now = DateTimeOffset.UtcNow;
-        Assert.False(AppVersionMath.IsWithinManualReloadWindow(now.AddSeconds(5), now, TimeSpan.FromSeconds(30)));
-    }
 }

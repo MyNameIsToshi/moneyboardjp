@@ -16,10 +16,4 @@ public static class LocalStorage
         try { await js.InvokeVoidAsync("localStorage.setItem", key, value); }
         catch { /* JS 未準備時は無視 */ }
     }
-
-    public static async Task RemoveItemAsync(IJSRuntime js, string key)
-    {
-        try { await js.InvokeVoidAsync("localStorage.removeItem", key); }
-        catch { /* JS 未準備時は無視 */ }
-    }
 }
