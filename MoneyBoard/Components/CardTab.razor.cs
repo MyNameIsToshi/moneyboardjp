@@ -397,7 +397,8 @@ public partial class CardTab
     private record StoreGroup(string Store, int Count, decimal Total);
     private List<StoreGroup> BulkGroups = new();
     private Dictionary<string, string> BulkSelection = new();
-    // ダイアログを開いた時点の選択。カード絞り込み時、触っていない利用先で全体共通の CategoryRules を変えないための比較用（#181）。
+    // 明細の実データに対応する選択（開いた時点。前方一致ルールの操作で明細を書き換えたら取り直す）。
+    // カード絞り込み時、触っていない利用先で全体共通の CategoryRules を変えないための比較用（#181）。
     private Dictionary<string, string> _bulkInitialSelection = new();
 
     // 対象カード（null=当月の全カード）。取込後の自動オープンは取り込んだカードの明細に絞る（#181）。
@@ -490,15 +491,18 @@ public partial class CardTab
         _prefixRenameError = null;
         BulkSelection = new();
         foreach (var g in BulkGroups)
-        {
-            // 当該店名の明細カテゴリが揃っていれば初期選択、混在なら「変更しない」
-            var cats = BulkScopeDetails.Where(d => d.Name == g.Store)
-                .Select(d => d.CategoryId ?? "").Distinct().ToList();
-            BulkSelection[g.Store] = cats.Count == 1 ? cats[0] : KeepSentinel;
-        }
+            BulkSelection[g.Store] = SelectionFromDetails(g.Store);
         _bulkInitialSelection = new(BulkSelection);
         SortBulk();   // BulkSelection 構築後に現在の並び順（既定は金額降順）を適用
         ShowBulk = true;
+    }
+
+    // 当該店名の明細カテゴリが揃っていればそのカテゴリ、混在なら「変更しない」
+    private string SelectionFromDetails(string store)
+    {
+        var cats = BulkScopeDetails.Where(d => d.Name == store)
+            .Select(d => d.CategoryId ?? "").Distinct().ToList();
+        return cats.Count == 1 ? cats[0] : KeepSentinel;
     }
 
     // ── 一括ダイアログの並び替え（利用先/件数/金額）。既定は金額の降順 ──
@@ -579,7 +583,7 @@ public partial class CardTab
         {
             var sel = BulkSelection.GetValueOrDefault(g.Store, KeepSentinel);
             if (sel == KeepSentinel) continue;   // 変更しない
-            // カード絞り込み時（#181）は、開いた時点から選択が変わっていない利用先を飛ばす。初期選択はこのカードの
+            // カード絞り込み時（#181）は、明細の実データから選択が変わっていない利用先を飛ばす。初期選択はこのカードの
             // 明細だけから作るため、他カードと食い違う値（このカードでは全件未分類／別カテゴリ）のまま全体共通の
             // CategoryRules を消したり上書きしたりしないため。明細側も初期選択と同値なので書き換え不要。
             if (_bulkCardId != null && sel == _bulkInitialSelection.GetValueOrDefault(g.Store)) continue;
@@ -683,6 +687,7 @@ public partial class CardTab
             foreach (var d in BulkScopeDetails.Where(d => d.Name == g.Store && string.IsNullOrEmpty(d.CategoryId)))
                 d.CategoryId = resolvedCat;
             BulkSelection[g.Store] = resolvedCat;
+            _bulkInitialSelection[g.Store] = SelectionFromDetails(g.Store);
             classified += g.Count;
         }
         if (classified > 0) SortBulk();
@@ -746,6 +751,7 @@ public partial class CardTab
             foreach (var d in BulkScopeDetails.Where(d => d.Name == g.Store))
                 d.CategoryId = resolved;
             BulkSelection[g.Store] = resolved ?? "";
+            _bulkInitialSelection[g.Store] = SelectionFromDetails(g.Store);
         }
 
         var (covered, classified) = CommitPrefixRule(newKey, catId);
