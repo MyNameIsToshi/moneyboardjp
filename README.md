@@ -174,7 +174,7 @@ moneyboard/
 │   ├── Components/          # 画面コンポーネント (Razor)
 │   ├── Pages/               # ページ
 │   ├── Services/            # 状態管理・API/Storage クライアント・認証
-│   └── wwwroot/             # 静的アセット・JS Interop・PWA (manifest / service-worker)
+│   └── wwwroot/             # 静的アセット・JS Interop・PWA (manifest)
 ├── MoneyBoardApi/           # バックエンド (Azure Functions)
 │   ├── DataApi*.cs          # 機能別 API（Access / CardImage / CategoryClassify / Portfolio / Quote / Anthropic）
 │   └── FirebaseAuth.cs      # ID トークン検証

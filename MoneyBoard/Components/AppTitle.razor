@@ -49,13 +49,23 @@
     // "v" を値側に含める（マークアップで v@AppVersion と書くと Razor がメール誤認してリテラル化するため）。
     private string AppVersion = AppVersionProvider.Current;
 
-    protected override void OnInitialized() => AnnounceSvc.Changed += OnAnnounceChanged;
+    protected override void OnInitialized()
+    {
+        AnnounceSvc.Changed += OnAnnounceChanged;
+        AppUpdateSvc.Changed += OnAppUpdateChanged;
+    }
 
     protected override async Task OnInitializedAsync() => await AnnounceSvc.InitAsync();
 
     private void OnAnnounceChanged() => InvokeAsync(StateHasChanged);
 
+    private void OnAppUpdateChanged() => InvokeAsync(StateHasChanged);
+
     private async Task ReloadAsync() => await JS.InvokeVoidAsync("moneyboardPwa.checkForUpdateAndReload");
 
-    public void Dispose() => AnnounceSvc.Changed -= OnAnnounceChanged;
+    public void Dispose()
+    {
+        AnnounceSvc.Changed -= OnAnnounceChanged;
+        AppUpdateSvc.Changed -= OnAppUpdateChanged;
+    }
 }

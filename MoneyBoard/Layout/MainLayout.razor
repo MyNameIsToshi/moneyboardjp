@@ -58,7 +58,7 @@
         <PwaTutorialModal OnClose="TutorialSvc.CloseAsync" />
     }
 
-    @* アプリ更新の事後通知（#86）。SWイベントに依存しないバージョン比較方式のため、強制リロードはしない。 *@
+    @* アプリ更新の事後通知（#86）。前回起動時とのバージョン比較で表示するだけで、強制リロードはしない。 *@
     @if (AppUpdateSvc.UpdatedToVersion != null)
     {
         <div id="app-update-toast">

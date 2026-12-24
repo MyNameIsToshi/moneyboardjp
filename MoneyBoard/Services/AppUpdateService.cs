@@ -7,15 +7,12 @@ using MoneyBoardShared;
 namespace MoneyBoard.Services;
 
 /// <summary>
-/// アプリ更新の事後通知（#86）。iOSのスタンドアロンPWAは service worker のライフサイクルイベント
-/// （installed/waiting/controllerchange。pwa.js 参照）が信頼できず、無反応のままサイレントに新バージョンへ
-/// 切り替わることがあるため、それらに依存せず「起動時にlocalStorageへ保存した前回バージョンと現在の
-/// AppVersionを比較する」方式にした。差異があれば「vX.Y.Zに更新されました」と事後報告するのみで、
-/// 強制リロードは行わない（他タブへ影響しない・未保存データを壊さない、という#76の設計方針を踏襲）。
+/// アプリ更新の事後通知（#86）。「起動時にlocalStorageへ保存した前回バージョンと現在のAppVersionを
+/// 比較する」方式で、差異があれば「vX.Y.Zに更新されました」と事後報告するのみで、
+/// 強制リロードは行わない（他タブへ影響しない・未保存データを壊さない）。
 /// アプリ使用中の更新検知は軽量バージョンマーカー（wwwroot/version.json・ビルド時に&lt;Version&gt;から
 /// 自動生成）を3分間隔でポーリングし、実行中バージョンと異なれば検知する。取得はキャッシュバスティング用の
-/// クエリ付きで行うため、SWのプリキャッシュやブラウザHTTPキャッシュにキャッシュ済み内容があっても
-/// 影響されず、常に最新を取得できる。
+/// クエリ付きで行うため、ブラウザHTTPキャッシュに影響されず、常に最新を取得できる。
 /// 検知後の通知はPWA限定のバッジ（#132）から、Web版も含めた更新ダイアログに変更した（#141）。
 /// ポーリング自体は常時実行（IsStandaloneゲート撤去）。ダイアログは「操作中でない」ことを
 /// OverlayRegistryService（モーダル/シート/ビジー状態の中央レジストリ）と AppStateStore.HasPendingChanges
@@ -26,13 +23,6 @@ namespace MoneyBoard.Services;
 public class AppUpdateService
 {
     private const string LastSeenKey = "mb_app_last_seen_version";
-    // pwa.js の「更新する」クリック（SKIP_WAITING→自タブ即リロード）はユーザーが既に更新を認識済みのため、
-    // 直後の再読込でこちらの事後通知が二重に出ないよう、pwa.js がセットしたこのフラグ（クリック時刻）を見て
-    // 短い時間枠内のみ抑止する。時間枠を設けるのは、reloadが完了しなかった場合にフラグが残り続けて
-    // 無関係な将来の更新まで誤って抑止してしまうのを防ぐため。タイトル横の常設リロードボタン（#132）の
-    // クリック時も同じフラグを使うため、pwa.js 側で共通化してある（moneyboardPwa.checkForUpdateAndReload）。
-    private const string ManualReloadKey = "mb_pwa_manual_reload";
-    private static readonly TimeSpan ManualReloadWindow = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan PollInterval = TimeSpan.FromMinutes(3);
     private static readonly JsonSerializerOptions VersionJsonOptions = new() { PropertyNameCaseInsensitive = true };
 
@@ -81,11 +71,12 @@ public class AppUpdateService
         _initialized = true;
 
         IsStandalone = await _js.InvokeAsync<bool>("moneyboardPwa.isStandalone");
+        // 判定は最初の描画より後に終わるため、常設の更新ボタン（SideNav・AppTitle）に再描画を知らせる。
+        Changed?.Invoke();
 
         var lastSeen = await LocalStorage.GetItemAsync(_js, LastSeenKey);
-        var manualReload = await ConsumeManualReloadFlagAsync();
 
-        if (!manualReload && AppVersionMath.ShouldNotifyUpdate(lastSeen, currentVersion))
+        if (AppVersionMath.ShouldNotifyUpdate(lastSeen, currentVersion))
         {
             UpdatedToVersion = currentVersion;
             Changed?.Invoke();
@@ -118,9 +109,7 @@ public class AppUpdateService
             bool deployedForceUpdate;
             try
             {
-                // 毎回クエリを変えてキャッシュバスティングする。version.json はビルド状態次第で SW の
-                // プリキャッシュ対象に含まれ得る（生成タイミングと wwwroot 静的アセット列挙の順序に依存し
-                // クリーン／再ビルドで挙動が変わる）ため、素のURLだと SW やブラウザHTTPキャッシュが
+                // 毎回クエリを変えてキャッシュバスティングする。素のURLだとブラウザHTTPキャッシュが
                 // キャッシュ済み内容を返して新バージョンを検知できないおそれがある。
                 var payload = await _http.GetFromJsonAsync<VersionPayload>(
                     $"version.json?t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()}", VersionJsonOptions);
@@ -184,17 +173,5 @@ public class AppUpdateService
     {
         UpdatedToVersion = null;
         Changed?.Invoke();
-    }
-
-    private async Task<bool> ConsumeManualReloadFlagAsync()
-    {
-        var flag = await LocalStorage.GetItemAsync(_js, ManualReloadKey);
-        if (flag == null) return false;
-
-        await LocalStorage.RemoveItemAsync(_js, ManualReloadKey);
-        if (!long.TryParse(flag, out var setAtMs)) return false;
-
-        var setAt = DateTimeOffset.FromUnixTimeMilliseconds(setAtMs);
-        return AppVersionMath.IsWithinManualReloadWindow(setAt, DateTimeOffset.UtcNow, ManualReloadWindow);
     }
 }
