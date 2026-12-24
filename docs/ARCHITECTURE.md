@@ -61,6 +61,9 @@ MoneyBoardShared/   共通モデルライブラリ (.NET 8)
 - `access-control`（partition `__system__`・id `access-control`）… アクセス承認の管理（`approved[]`＝AccessUser{uid,email,name}, `pending[]`）。オーナーのみ操作可
 - GET `/api/data` は全ドキュメントを集約して返す
 - POST `/api/data` は**変更があったドキュメントのみ** TransactionalBatch で原子的に保存（per-item If-Match で楽観的並行制御 / 競合は 412）
+  - **1 回の保存の月数上限は 99（`DataApi.MaxMonthsPerSave`・#160）**：Cosmos の TransactionalBatch は 1 バッチ 100 操作が上限で、settings 1 件＋月次を同じバッチに載せるため。超える保存は `IsStructurallyValid` が 400 で拒否する（旧値 600 はバリデーションを通過したあと Cosmos 側で失敗して 500 になっていた。宣言上の上限と実際の保証値を一致させたのが本対応）。
+    **クライアント側は変わっていない**：`StorageService` は 400 も 500 と同じ `SaveResult.Error` に写し、`AppStateStore` はベースラインを据え置くため、上限を超える envelope は以後の保存のたびに再送され、拒否され続ける。バッチ分割（案 b）を採らない判断と根拠は「設計判断の記録（ADR）」の #160 を参照。
+  - 認証（`AuthorizeAsync`）は本文の読み取り・検証より先に行う（未認証リクエストに本文処理の CPU を使わない・#160）。
 - ※ 旧形式（単一ドキュメント `id=userId`）／旧 `"default"` パーティションからの移行コードは無し。**本番はオーナーが自分の uid で1からデータ作成**（旧 `default` データは未使用で残置）
 
 ---
@@ -738,6 +741,10 @@ Transfer
   自動書き込み源（`record-snapshots.yml` の cron）を止める運用を暫定策として定めた。恒久的なメンテナンス
   モードの設計は別 issue（#167）で検討する。詳細は「運用・障害復旧」節を参照。
 
+- **SaveData の月数上限は TransactionalBatch の上限に合わせ、バッチは分割しない（#160）** … `MaxMonthsPerSave` を 600 から 99（100 操作から settings の 1 件を引いた数）に下げ、超える保存は 400 で拒否する（案 a）。バッチを分割する案 b は採らない。分割すると「保存は全部成功か全部失敗か」という原子性が崩れ、`AppStateStore` のベースライン更新（保存成功時に、送った全件を確定扱いにする）と食い違うため。
+  - **上限に届く経路は残っている**：差分検出は月単位で、マスタ変更による一括更新も当月以降の月に限られるため、普段の保存に載るのは数か月分。ただし月送り（`CardTab` の前後ボタンは範囲に制限がなく、`MonthlyTab` の「次月」も同様）は保存を伴わずに `EnsureMonth` で未保存の月を作るため、保存を挟まずに 100 か月以上移動してから編集すると、上限を超える 1 回の保存になる。この場合クライアントは 400 を `SaveResult.Error` として扱い、同じ envelope を再送し続ける（クライアント側は本対応の範囲外）。
+  - 将来「過去月の一括再計算」等で 99 か月を超える保存が必要になったら、原子性の単位を設計し直してから上限を見直す。
+
 > **Claude API 連携（土台）／カード画像（スクショ）読み取り** は **v1.4.0 で本番リリース済み**（下記「実装済み機能」表・「Phase 4」節を参照）。
 
 ※ CSVエクスポートは **廃止**（IndexedDB 時代のバックアップ用途。Cosmos DB 常用で不要のため機能削除済み）。
@@ -1099,7 +1106,7 @@ Functions Isolated では `IConfiguration` ではなく
     のみ行う（失敗時に編集中の `Data` で上書きすると、次の競合で件数が過少表示になるため）。
 
 ### API ガード（DataApi.SaveData）
-- 本文サイズ上限（約1.9MB）＋構造バリデーション（コレクション数の健全性チェック）。
+- 本文サイズ上限（約1.9MB）＋構造バリデーション（コレクション数の健全性チェック。月次は 1 回 99 件まで＝TransactionalBatch 上限・#160 の ADR 参照）。認証は本文の読み取り・検証より先に行う（#160）。
 - **参照整合性検証（#159）**: `FixedCost`/`FixedIncome`/`Card` の `AccountId`、`MonthPart.Ledgers` の
   キー（＝口座ID）、`Transfer.From`/`To`、`Debit.CardId`、`CardDetail.CardId`、`CardBilled` のキー
   （＝カードID）、`WalletAtmDeposit.AccountId` が実在する `Account`/`Card` を指しているかを `DataApi.HasValidReferences`
