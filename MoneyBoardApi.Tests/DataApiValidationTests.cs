@@ -51,10 +51,26 @@ public class DataApiValidationTests
     }
 
     [Fact]
+    public void MaxMonthsPerSave_FitsTransactionalBatchWithSettings()
+    {
+        // settings 1 件＋月次が Cosmos の TransactionalBatch 上限（100 操作）に収まること（#160）。
+        Assert.True(DataApi.MaxMonthsPerSave + 1 <= 100);
+    }
+
+    [Fact]
+    public void MonthsAtLimit_WithSettings_ReturnsTrue()
+    {
+        var env = new DataEnvelope { Settings = new SettingsPart() };
+        for (int i = 0; i < DataApi.MaxMonthsPerSave; i++) env.Months[$"m{i}"] = new MonthPart();
+
+        Assert.True(DataApi.IsStructurallyValid(env, out _));
+    }
+
+    [Fact]
     public void TooManyMonths_ReturnsFalse()
     {
         var env = new DataEnvelope { Settings = new SettingsPart() };
-        for (int i = 0; i < 601; i++) env.Months[$"m{i}"] = new MonthPart();   // 上限600
+        for (int i = 0; i <= DataApi.MaxMonthsPerSave; i++) env.Months[$"m{i}"] = new MonthPart();   // 上限+1
 
         Assert.False(DataApi.IsStructurallyValid(env, out var reason));
         Assert.Contains("months", reason);
