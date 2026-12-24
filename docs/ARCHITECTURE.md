@@ -1117,7 +1117,7 @@ Functions Isolated では `IConfiguration` ではなく
     のみ行う（失敗時に編集中の `Data` で上書きすると、次の競合で件数が過少表示になるため）。
 
 ### API ガード（DataApi.SaveData）
-- 本文サイズ上限（約1.9MB）＋構造バリデーション（コレクション数の健全性チェック。月次は 1 回 99 件まで＝TransactionalBatch 上限・#160 の ADR 参照）。認証は本文の読み取り・検証より先に行う（#160）。
+- 本文サイズ上限（約1.9MB）＋構造バリデーション（コレクション数の健全性チェック。月次は 1 回 99 件まで＝TransactionalBatch 上限・#160 の ADR 参照）。認証は本文の読み取り・検証より先に行う（`SaveData`・`SavePortfolio`・#160）。
 - **参照整合性検証（#159）**: `FixedCost`/`FixedIncome`/`Card` の `AccountId`、`MonthPart.Ledgers` の
   キー（＝口座ID）、`Transfer.From`/`To`、`Debit.CardId`、`CardDetail.CardId`、`CardBilled` のキー
   （＝カードID）、`WalletAtmDeposit.AccountId` が実在する `Account`/`Card` を指しているかを `DataApi.HasValidReferences`
